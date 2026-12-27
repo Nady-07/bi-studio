@@ -28,9 +28,9 @@
     flex-direction: column;
     gap: 3px;
   }
-  .dom-flow-num { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
-  .dom-flow-name { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--text); }
-  .dom-flow-note { font-size: 12.5px; color: var(--text-secondary); line-height: 1.35; }
+  .dom-flow-num { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
+  .dom-flow-name { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
+  .dom-flow-note { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.35; }
   .dom-panel {
     padding: 14px 16px;
     display: flex;
@@ -39,7 +39,7 @@
   }
   .dom-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
   .dom-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
-  .dom-list li { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; padding-left: 12px; position: relative; }
+  .dom-list li { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.45; padding-left: 12px; position: relative; }
   .dom-list li::before { content: '▪'; position: absolute; left: 0; color: var(--text-muted); }
   .dom-list strong { color: var(--text); }
 
@@ -52,11 +52,11 @@
   }
   .dom-kpi-card:hover { border-color: var(--border-strong); }
   .dom-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .dom-kpi-target { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--sem-success); }
-  .dom-kpi-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+  .dom-kpi-target { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 700; color: var(--sem-success); }
+  .dom-kpi-desc { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.4; }
   .dom-kpi-formula {
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: var(--fs-sm);
     padding: 7px 9px;
     background: var(--ground);
     border: 1px solid var(--border);
@@ -64,7 +64,7 @@
     overflow-x: auto;
   }
   .dom-kpi-trap {
-    font-size: 12.5px;
+    font-size: var(--fs-sm);
     color: var(--sem-warn);
     background: var(--sem-warn-bg);
     border-left: 2px solid #F59E0B;
@@ -81,7 +81,7 @@
     flex-wrap: wrap;
     padding: 9px 13px;
     border-left: 3px solid var(--mn-white);
-    font-size: 12.5px;
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
   }
   .dom-banner-strip strong { color: var(--text); }
@@ -89,7 +89,7 @@
     .dom-kpi-grid { grid-template-columns: 1fr; } }
   #viewGuide {
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--fs-md);
     line-height: 1.6;
   }
   .dom-badge {
@@ -155,7 +155,7 @@
   .guide-progress-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .guide-progress-stat {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
@@ -262,11 +262,11 @@
     padding: 10px 14px;
     border-radius: var(--radius-md);
     background: var(--bg-elevated);
-    font-size: 12.5px;
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
   }
   .guide-grain-bar strong { color: var(--text-primary); }
-  .guide-grain-bar code { font-family: var(--font-mono); font-size: 12px; color: var(--accent-fg); }
+  .guide-grain-bar code { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--accent-fg); }
 
   .guide-kpi-wrap .dom-kpi-card { border-radius: var(--radius-bento); padding: 16px 18px; }
   .guide-details-card {
@@ -281,7 +281,7 @@
     justify-content: space-between;
     gap: 10px;
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 700;
     color: var(--text-primary);
   }
@@ -307,7 +307,7 @@
     background: var(--bg-surface);
     color: var(--text-primary);
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     padding: 5px 12px;
   }
@@ -316,7 +316,7 @@
   }
   .guide-blueprint-title {
     font-family: var(--font-display);
-    font-size: 32px;
+    font-size: var(--fs-4xl);
     font-weight: 330;
     line-height: 1.14;
     letter-spacing: 0;
@@ -324,7 +324,7 @@
   }
   .guide-top-title {
     font-family: var(--font-display);
-    font-size: 28px;
+    font-size: var(--fs-3xl);
     font-weight: 330;
     line-height: 1.2;
     letter-spacing: 0.42px;
@@ -332,7 +332,7 @@
   }
   .guide-card-title {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--fs-xl);
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: 0.3px;
@@ -341,7 +341,7 @@
   }
   .dom-panel-title {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--fs-xl);
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: 0.3px;
@@ -350,7 +350,7 @@
   }
   .dom-kpi-name {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--fs-xl);
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: 0.3px;
@@ -359,28 +359,28 @@
   }
   .guide-top-sub {
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 420;
     line-height: 1.5;
     color: var(--text-secondary);
   }
   .guide-card-goal {
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 420;
     line-height: 1.5;
     color: var(--text-secondary);
   }
   .guide-blueprint-sub {
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 420;
     line-height: 1.5;
     color: var(--text-secondary);
   }
   .guide-check-row {
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 420;
     line-height: 1.5; color: var(--text-primary); }
   .guide-check-row input[type="checkbox"] {
@@ -556,7 +556,7 @@
     border: 1px solid var(--border-default);
     color: var(--text-primary);
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 550;
   }
   .guide-card.is-done .guide-step-badge {
@@ -586,12 +586,12 @@
     border-radius: var(--radius-md);
     color: var(--text-primary);
     padding: 10px 12px;
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .guide-time-pill {
     border-radius: var(--radius-pill);
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 400;
     line-height: 1.2;
     letter-spacing: 0.72px;
@@ -603,7 +603,7 @@
   .dom-badge {
     border-radius: var(--radius-pill);
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 400;
     line-height: 1.2;
     letter-spacing: 0.72px;
@@ -615,7 +615,7 @@
   .dom-kpi-pillar {
     border-radius: var(--radius-pill);
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 400;
     line-height: 1.2;
     letter-spacing: 0.72px;
@@ -630,7 +630,7 @@
     border-color: transparent;
   }
   @media (max-width: 767px) {
-    .guide-blueprint-title { font-size: 26px; }
+    .guide-blueprint-title { font-size: var(--fs-3xl); }
     .guide-grid { grid-template-columns: 1fr; }
     .guide-details-body { grid-template-columns: 1fr; }
     .guide-top-bar { padding: 18px 16px; }

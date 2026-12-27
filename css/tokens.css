@@ -4,380 +4,279 @@
          Use --accent-ui for application chrome.
    ============================================================================ */
 
-  :root {
+:root {
+  /* Core Neutral & Brand Primitives */
+  --sh-primary: #000000;
+  --sh-ink: #000000;
+  --sh-on-primary: #ffffff;
+  --sh-on-dark: #ffffff;
+  --sh-canvas-night: #000000;
+  --sh-canvas-night-elevated: #0a0a0a;
+  --sh-canvas-light: #ffffff;
+  --sh-canvas-cream: #fbfbf5;
+  --sh-surface-elevated-dark: #1e2c31;
+  --sh-shade-30: #d4d4d8;
+  --sh-shade-40: #a1a1aa;
+  --sh-shade-50: #71717a;
+  --sh-shade-60: #52525b;
+  --sh-shade-70: #3f3f46;
+  --sh-hairline-light: #e4e4e7;
+  --sh-hairline-dark: #1e2c31;
+  --sh-aloe-10: #c1fbd4;
+  --sh-pistachio-10: #d4f9e0;
+  --sh-link-cool-1: #9dabad;
+  --sh-link-cool-2: #9797a2;
+  --sh-link-cool-3: #bdbdca;
+  --sh-link-mint: #99b3ad;
 
-    /* Deep Dark Bento Grid Surfaces */
+  /* Elevation Scale */
+  --sh-elev-0: none;
+  --sh-elev-1: 0 1px 2px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --sh-elev-2: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.3), 0 5px 10px rgba(0, 0, 0, 0.2);
+  --sh-elev-3: 0 8px 8px rgba(0, 0, 0, 0.1), 0 4px 4px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  --sh-elev-4: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 
-    /* Hairlines & Subtle Inner Top-Edge Highlights */
+  /* Border-Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-bento: 12px;
+  --radius-pill: 9999px;
 
-    /* Typography Hierarchy (WCAG 2.2 AA >= 4.5:1 Verified) */
+  /* Spacing Rhythm */
+  --space-2: 8px;
 
-    /* Accent & High-Contrast Focus Ring */
+  /* Typography Families & Scale */
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Bento Accent Tile Tokens (Dark Mode) */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 28px;
+  --fs-4xl: 32px;
+  --fs-5xl: 40px;
 
-    /* Semantic Status & Medallion Tokens */
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
 
-    /* Code Syntax Tokens */
+  /* Z-Index Scale */
+  --z-overlay: 10;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-backdrop: 40;
+  --z-drawer: 45;
+  --z-popover: 50;
+  --z-modal: 60;
+  --z-toast: 70;
 
-    /* Tactile Depth & Studio Canvas Shadows */
+  /* Split Compare Default */
+  --split: 50%;
+}
 
-    /* Apple/Linear Bento Corner Radius Scale */
+/* ============================================================================
+   Light Theme (Default): Cream (#fbfbf5) + White + Aloe/Pistachio + Ink Black
+   ============================================================================ */
+:root,
+html[data-ui-theme="light"] {
+  color-scheme: light;
 
-    /* Spacing Rhythm */
+  /* Surfaces */
+  --bg-ground: var(--sh-canvas-cream);
+  --bg-rail: var(--sh-canvas-light);
+  --bg-surface: var(--sh-canvas-light);
+  --bg-elevated: var(--sh-canvas-cream);
+  --bg-hover: var(--sh-pistachio-10);
+  --bg-code: var(--sh-canvas-cream);
+  --bg-header: var(--sh-canvas-light);
+  --bg-hud: var(--sh-canvas-light);
+  --bg-active: var(--sh-primary);
+  --text-on-active: var(--sh-on-primary);
+  --backdrop-bg: rgba(0, 0, 0, 0.45);
 
-    /* Documented Z-Index Scale */
-    --z-overlay: 10;
-    --z-sticky: 20;
-    --z-header: 30;
-    --z-backdrop: 40;
-    --z-drawer: 45;
-    --z-popover: 50;
-    --z-modal: 60;
-    --z-toast: 70;
+  /* Borders & Tints */
+  --tint-1: var(--sh-canvas-cream);
+  --tint-2: var(--sh-hairline-light);
+  --border-subtle: var(--sh-hairline-light);
+  --border-default: var(--sh-hairline-light);
+  --border-strong: var(--sh-ink);
 
-    /* Tactile Creative Typography Pairing (Plus Jakarta Sans + Work Sans + JetBrains Mono) */
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --split: 50%;
+  /* Text */
+  --text-primary: var(--sh-ink);
+  --text-secondary: var(--sh-shade-60);
+  --text-muted: var(--sh-shade-50);
 
-    /* Backward-Compatible Token Aliases */
-  }
-  html[data-ui-theme="dark"] {
+  /* Chrome Accent & Focus */
+  --accent: var(--sh-primary);
+  --accent-fg: var(--sh-ink);
+  --accent-soft: var(--sh-aloe-10);
+  --accent-ui: var(--sh-ink);
+  --ring: var(--sh-ink);
 
-    /* Deep Dark Bento Grid Surfaces */
+  /* Semantic Status Tokens */
+  --sem-success: #0c5132;
+  --sem-success-bg: #cdfee1;
+  --sem-success-border: #29845a;
+  --sem-warn: #5e4200;
+  --sem-warn-bg: #fff1c2;
+  --sem-warn-border: #b28400;
+  --sem-orange: #7a3300;
+  --sem-orange-bg: #ffe6d1;
+  --sem-orange-border: #d36b1c;
+  --sem-danger: #8e1f0b;
+  --sem-danger-bg: #fedad9;
+  --sem-danger-border: #e51c00;
+  --sem-purple: #5c2a9d;
+  --sem-purple-bg: #f0e7ff;
 
-    /* Hairlines & Subtle Inner Top-Edge Highlights */
+  /* Medallion Layer Tokens */
+  --med-bronze: #7a4a1d;
+  --med-bronze-bg: #f7e9da;
+  --med-bronze-border: #c08a57;
+  --med-silver: #3f3f46;
+  --med-silver-bg: #f1f1f3;
+  --med-silver-border: #a1a1aa;
+  --med-gold: #6b5200;
+  --med-gold-bg: #fff4c2;
+  --med-gold-border: #c9a227;
 
-    /* Typography Hierarchy (WCAG 2.2 AA >= 4.5:1 Verified) */
+  /* Code Syntax Tokens */
+  --code-kw: #0b5cad;
+  --code-fn: #6f3cc3;
+  --code-str: #0c5132;
+  --code-cm: #71717a;
+  --code-col: #8a5a00;
 
-    /* Accent & High-Contrast Focus Ring */
+  /* Shadows & Scrollbar */
+  --canvas-stage-bg: var(--sh-canvas-cream);
+  --shadow-bento-hover: var(--sh-elev-3);
+  --shadow-card: var(--sh-elev-0);
+  --shadow-card-hover: var(--sh-elev-3);
+  --shadow-control: var(--sh-elev-0);
+  --shadow-popover: var(--sh-elev-4);
+  --shadow-modal: var(--sh-elev-4);
+  --shadow-canvas: var(--sh-elev-3);
+  --scrollbar-thumb: var(--sh-shade-30);
+  --scrollbar-thumb-hover: var(--sh-shade-50);
 
-    /* Bento Accent Tile Tokens (Dark Mode) */
+  /* Token Aliases */
+  --ground: var(--bg-ground);
+  --rail: var(--bg-rail);
+  --panel: var(--bg-surface);
+  --surface: var(--bg-elevated);
+  --surface-hover: var(--bg-hover);
+  --border: var(--border-default);
+  --text: var(--text-primary);
+  --mn-white: var(--sh-ink);
+  --mn-ink: var(--sh-on-primary);
+  --mn-code: var(--bg-code);
+}
 
-    /* Semantic Status & Medallion Tokens */
+/* ============================================================================
+   Dark Theme (Night): Pure Black (#000000) + #0a0a0a + Slate-Teal (#1e2c31)
+   Zero aloe (#c1fbd4) or pistachio (#d4f9e0) anywhere on dark surfaces.
+   ============================================================================ */
+html[data-ui-theme="dark"] {
+  color-scheme: dark;
 
-    /* Code Syntax Tokens */
+  /* Surfaces */
+  --bg-ground: var(--sh-canvas-night);
+  --bg-rail: var(--sh-canvas-night);
+  --bg-surface: var(--sh-canvas-night-elevated);
+  --bg-elevated: var(--sh-surface-elevated-dark);
+  --bg-hover: var(--sh-surface-elevated-dark);
+  --bg-code: var(--sh-canvas-night);
+  --bg-header: var(--sh-canvas-night);
+  --bg-hud: var(--sh-canvas-night-elevated);
+  --bg-active: var(--sh-on-dark);
+  --text-on-active: var(--sh-canvas-night);
+  --backdrop-bg: rgba(0, 0, 0, 0.72);
 
-    /* Tactile Depth & Studio Canvas Shadows */
+  /* Borders & Tints */
+  --tint-1: var(--sh-canvas-night-elevated);
+  --tint-2: var(--sh-surface-elevated-dark);
+  --border-subtle: var(--sh-hairline-dark);
+  --border-default: var(--sh-hairline-dark);
+  --border-strong: var(--sh-on-dark);
 
-    /* Apple/Linear Bento Corner Radius Scale */
-    --radius-bento: 24px;
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 20px;
-    --radius-pill: 999px;
+  /* Text */
+  --text-primary: var(--sh-on-dark);
+  --text-secondary: var(--sh-shade-40);
+  --text-muted: var(--sh-link-cool-1);
 
-    /* Spacing Rhythm */
-    --space-2: 8px;
+  /* Chrome Accent & Focus */
+  --accent: var(--sh-on-dark);
+  --accent-fg: var(--sh-on-dark);
+  --accent-soft: var(--sh-surface-elevated-dark);
+  --accent-ui: var(--sh-on-dark);
+  --ring: var(--sh-on-dark);
 
-    /* Documented Z-Index Scale */
-    --z-overlay: 10;
-    --z-sticky: 20;
-    --z-header: 30;
-    --z-backdrop: 40;
-    --z-drawer: 45;
-    --z-popover: 50;
-    --z-modal: 60;
-    --z-toast: 70;
+  /* Semantic Status Tokens */
+  --sem-success: #8fe3b5;
+  --sem-success-bg: rgba(41, 132, 90, 0.18);
+  --sem-success-border: #2f8f63;
+  --sem-warn: #ffd666;
+  --sem-warn-bg: rgba(178, 132, 0, 0.18);
+  --sem-warn-border: #8a6a00;
+  --sem-orange: #ffb27a;
+  --sem-orange-bg: rgba(211, 107, 28, 0.18);
+  --sem-orange-border: #a4541a;
+  --sem-danger: #ffb4a8;
+  --sem-danger-bg: rgba(229, 28, 0, 0.18);
+  --sem-danger-border: #b3260f;
+  --sem-purple: #c9b3ff;
+  --sem-purple-bg: rgba(128, 81, 255, 0.18);
 
-    /* Tactile Creative Typography Pairing (Plus Jakarta Sans + Work Sans + JetBrains Mono) */
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --font-display: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-ui: 'Work Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --split: 50%;
+  /* Medallion Layer Tokens */
+  --med-bronze: #e0b48a;
+  --med-bronze-bg: rgba(192, 138, 87, 0.14);
+  --med-bronze-border: #8a6240;
+  --med-silver: #d4d4d8;
+  --med-silver-bg: rgba(212, 212, 216, 0.10);
+  --med-silver-border: #52525b;
+  --med-gold: #f2d36b;
+  --med-gold-bg: rgba(201, 162, 39, 0.14);
+  --med-gold-border: #8f7419;
 
-    /* Backward-Compatible Token Aliases */
-  }
-  html[data-ui-theme="light"] {
-    color-scheme: light;
-    --bg-ground: var(--sh-canvas-cream);
-    --bg-rail: var(--sh-canvas-light);
-    --bg-surface: var(--sh-canvas-light);
-    --bg-elevated: var(--sh-canvas-cream);
-    --bg-hover: var(--sh-pistachio-10);
-    --bg-code: var(--sh-canvas-cream);
-    --bg-header: var(--sh-canvas-light);
-    --bg-hud: var(--sh-canvas-light);
-    --bg-active: var(--sh-primary);
-    --text-on-active: var(--sh-on-primary);
-    --backdrop-bg: rgba(0, 0, 0, 0.45);
+  /* Code Syntax Tokens */
+  --code-kw: #8ab4ff;
+  --code-fn: #c9b3ff;
+  --code-str: #8fe3b5;
+  --code-cm: #8b8b95;
+  --code-col: #f2d36b;
 
-    --tint-1: var(--sh-canvas-cream);
-    --tint-2: var(--sh-hairline-light);
-    --border-subtle: var(--sh-hairline-light);
-    --border-default: var(--sh-hairline-light);
-    --border-strong: var(--sh-ink);
+  /* Shadows & Scrollbar */
+  --canvas-stage-bg: var(--sh-canvas-night);
+  --shadow-bento-hover: var(--sh-elev-1);
+  --shadow-card: var(--sh-elev-1);
+  --shadow-card-hover: var(--sh-elev-1);
+  --shadow-control: none;
+  --shadow-popover: var(--sh-elev-2);
+  --shadow-modal: var(--sh-elev-2);
+  --shadow-canvas: var(--sh-elev-2);
+  --scrollbar-thumb: var(--sh-shade-70);
+  --scrollbar-thumb-hover: var(--sh-shade-50);
 
-    --text-primary: var(--sh-ink);
-    --text-secondary: var(--sh-shade-60);
-    --text-muted: var(--sh-shade-50);
-
-    --accent: var(--sh-primary);
-    --accent-fg: var(--sh-ink);
-    --accent-soft: var(--sh-aloe-10);
-    --ring: var(--sh-ink);
-
-    /* Semantic Tokens — Strictly from DESIGN.md Light Track Palette */
-    --sem-success: var(--sh-ink);
-    --sem-success-bg: var(--sh-aloe-10);
-    --sem-success-border: var(--sh-ink);
-    --sem-warn: var(--sh-ink);
-    --sem-warn-bg: var(--sh-pistachio-10);
-    --sem-warn-border: var(--sh-shade-50);
-    --sem-orange: var(--sh-ink);
-    --sem-orange-bg: var(--sh-shade-30);
-    --sem-orange-border: var(--sh-shade-60);
-    --sem-danger: var(--sh-ink);
-    --sem-danger-bg: var(--sh-shade-30);
-    --sem-danger-border: var(--sh-ink);
-    --sem-purple: var(--sh-ink);
-    --sem-purple-bg: var(--sh-pistachio-10);
-
-    --med-bronze: var(--sh-ink);
-    --med-bronze-bg: var(--sh-shade-30);
-    --med-bronze-border: var(--sh-shade-50);
-    --med-silver: var(--sh-ink);
-    --med-silver-bg: var(--sh-canvas-cream);
-    --med-silver-border: var(--sh-hairline-light);
-    --med-gold: var(--sh-ink);
-    --med-gold-bg: var(--sh-aloe-10);
-    --med-gold-border: var(--sh-ink);
-
-    /* Code Syntax Tokens (Strictly DESIGN.md shades & ink — NEVER aloe/pistachio as text!) */
-    --code-kw: var(--sh-ink);
-    --code-fn: var(--sh-surface-elevated-dark);
-    --code-str: var(--sh-shade-60);
-    --code-cm: var(--sh-shade-50);
-    --code-col: var(--sh-shade-70);
-
-    --canvas-stage-bg: var(--sh-canvas-cream);
-    --shadow-bento-hover: var(--sh-elev-3);
-    --shadow-card: var(--sh-elev-0);
-    --shadow-card-hover: var(--sh-elev-3);
-    --shadow-control: var(--sh-elev-0);
-    --shadow-popover: var(--sh-elev-4);
-    --shadow-modal: var(--sh-elev-4);
-    --shadow-canvas: var(--sh-elev-3);
-    --scrollbar-thumb: var(--sh-shade-30);
-    --scrollbar-thumb-hover: var(--sh-shade-50);
-
-    --ground: var(--bg-ground);
-    --rail: var(--bg-rail);
-    --panel: var(--bg-surface);
-    --surface: var(--bg-elevated);
-    --surface-hover: var(--bg-hover);
-    --border: var(--border-default);
-    --text: var(--text-primary);
-    --mn-white: var(--sh-ink);
-    --mn-ink: var(--sh-on-primary);
-    --mn-code: var(--bg-code);
-    --accent-ui: var(--sh-ink);
-  }
-  :root {
-    --sh-primary: #000000;
-    --sh-ink: #000000;
-    --sh-on-primary: #ffffff;
-    --sh-on-dark: #ffffff;
-    --sh-canvas-night: #000000;
-    --sh-canvas-night-elevated: #0a0a0a;
-    --sh-canvas-light: #ffffff;
-    --sh-canvas-cream: #fbfbf5;
-    --sh-surface-elevated-dark: #1e2c31;
-    --sh-shade-30: #d4d4d8;
-    --sh-shade-40: #a1a1aa;
-    --sh-shade-50: #71717a;
-    --sh-shade-60: #52525b;
-    --sh-shade-70: #3f3f46;
-    --sh-hairline-light: #e4e4e7;
-    --sh-hairline-dark: #1e2c31;
-    --sh-aloe-10: #c1fbd4;
-    --sh-pistachio-10: #d4f9e0;
-    --sh-link-cool-1: #9dabad;
-    --sh-link-cool-2: #9797a2;
-    --sh-link-cool-3: #bdbdca;
-    --sh-link-mint: #99b3ad;
-    --sh-elev-0: none;
-    --sh-elev-1: 0 1px 2px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    --sh-elev-2: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.3), 0 5px 10px rgba(0, 0, 0, 0.2);
-    --sh-elev-3: 0 8px 8px rgba(0, 0, 0, 0.1), 0 4px 4px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.1);
-    --sh-elev-4: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    --radius-xs: 4px;
-    --radius-sm: 5px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 20px;
-    --radius-bento: 12px;
-    --radius-pill: 9999px;
-    --space-2: 8px;
-    --font-display: 'NeueHaasGrotesk Display', 'Inter', Helvetica, Arial, sans-serif;
-    --font-ui: 'Inter Variable', 'Inter', Helvetica, Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    color-scheme: dark;
-    --bg-ground: var(--sh-canvas-night);
-    --bg-rail: var(--sh-canvas-night);
-    --bg-surface: var(--sh-canvas-night-elevated);
-    --bg-elevated: var(--sh-surface-elevated-dark);
-    --bg-hover: var(--sh-surface-elevated-dark);
-    --bg-code: var(--sh-canvas-night);
-    --bg-header: var(--sh-canvas-night);
-    --bg-hud: var(--sh-canvas-night-elevated);
-    --bg-active: var(--sh-on-dark);
-    --text-on-active: var(--sh-canvas-night);
-    --backdrop-bg: rgba(0, 0, 0, 0.72);
-
-    --tint-1: var(--sh-canvas-night-elevated);
-    --tint-2: var(--sh-surface-elevated-dark);
-    --border-subtle: var(--sh-hairline-dark);
-    --border-default: var(--sh-hairline-dark);
-    --border-strong: var(--sh-on-dark);
-
-    --text-primary: var(--sh-on-dark);
-    --text-secondary: var(--sh-shade-40);
-    --text-muted: var(--sh-link-cool-1);
-
-    --accent: var(--sh-on-dark);
-    --accent-fg: var(--sh-on-dark);
-    --accent-soft: var(--sh-surface-elevated-dark);
-    --ring: var(--sh-on-dark);
-
-    /* Semantic Tokens — Strictly Dark Track Palette (Zero Aloe/Pistachio!) */
-    --sem-success: var(--sh-link-mint);
-    --sem-success-bg: var(--sh-surface-elevated-dark);
-    --sem-success-border: var(--sh-link-mint);
-    --sem-warn: var(--sh-link-cool-3);
-    --sem-warn-bg: var(--sh-surface-elevated-dark);
-    --sem-warn-border: var(--sh-shade-60);
-    --sem-orange: var(--sh-link-cool-1);
-    --sem-orange-bg: var(--sh-canvas-night-elevated);
-    --sem-orange-border: var(--sh-shade-60);
-    --sem-danger: var(--sh-on-dark);
-    --sem-danger-bg: var(--sh-shade-70);
-    --sem-danger-border: var(--sh-on-dark);
-    --sem-purple: var(--sh-link-cool-3);
-    --sem-purple-bg: var(--sh-surface-elevated-dark);
-
-    --med-bronze: var(--sh-link-cool-2);
-    --med-bronze-bg: var(--sh-canvas-night-elevated);
-    --med-bronze-border: var(--sh-shade-60);
-    --med-silver: var(--sh-link-cool-3);
-    --med-silver-bg: var(--sh-surface-elevated-dark);
-    --med-silver-border: var(--sh-shade-60);
-    --med-gold: var(--sh-on-dark);
-    --med-gold-bg: var(--sh-surface-elevated-dark);
-    --med-gold-border: var(--sh-link-mint);
-
-    --code-kw: var(--sh-link-mint);
-    --code-fn: var(--sh-link-cool-3);
-    --code-str: var(--sh-link-cool-1);
-    --code-cm: var(--sh-shade-50);
-    --code-col: var(--sh-on-dark);
-
-    --canvas-stage-bg: var(--sh-canvas-night);
-    --shadow-bento-hover: var(--sh-elev-1);
-    --shadow-card: var(--sh-elev-1);
-    --shadow-card-hover: var(--sh-elev-1);
-    --shadow-control: none;
-    --shadow-popover: var(--sh-elev-2);
-    --shadow-modal: var(--sh-elev-2);
-    --shadow-canvas: var(--sh-elev-2);
-    --scrollbar-thumb: var(--sh-shade-70);
-    --scrollbar-thumb-hover: var(--sh-shade-50);
-
-    --ground: var(--bg-ground);
-    --rail: var(--bg-rail);
-    --panel: var(--bg-surface);
-    --surface: var(--bg-elevated);
-    --surface-hover: var(--bg-hover);
-    --border: var(--border-default);
-    --text: var(--text-primary);
-    --mn-white: var(--sh-on-dark);
-    --mn-ink: var(--sh-canvas-night);
-    --mn-code: var(--bg-code);
-    --accent-ui: var(--sh-on-dark);
-  }
-  html[data-ui-theme="dark"] {
-    color-scheme: dark;
-    --bg-ground: var(--sh-canvas-night);
-    --bg-rail: var(--sh-canvas-night);
-    --bg-surface: var(--sh-canvas-night-elevated);
-    --bg-elevated: var(--sh-surface-elevated-dark);
-    --bg-hover: var(--sh-surface-elevated-dark);
-    --bg-code: var(--sh-canvas-night);
-    --bg-header: var(--sh-canvas-night);
-    --bg-hud: var(--sh-canvas-night-elevated);
-    --bg-active: var(--sh-on-dark);
-    --text-on-active: var(--sh-canvas-night);
-    --backdrop-bg: rgba(0, 0, 0, 0.72);
-
-    --tint-1: var(--sh-canvas-night-elevated);
-    --tint-2: var(--sh-surface-elevated-dark);
-    --border-subtle: var(--sh-hairline-dark);
-    --border-default: var(--sh-hairline-dark);
-    --border-strong: var(--sh-on-dark);
-
-    --text-primary: var(--sh-on-dark);
-    --text-secondary: var(--sh-shade-40);
-    --text-muted: var(--sh-link-cool-1);
-
-    --accent: var(--sh-on-dark);
-    --accent-fg: var(--sh-on-dark);
-    --accent-soft: var(--sh-surface-elevated-dark);
-    --ring: var(--sh-on-dark);
-
-    /* Semantic Tokens — Strictly Dark Track Palette (Zero Aloe/Pistachio!) */
-    --sem-success: var(--sh-link-mint);
-    --sem-success-bg: var(--sh-surface-elevated-dark);
-    --sem-success-border: var(--sh-link-mint);
-    --sem-warn: var(--sh-link-cool-3);
-    --sem-warn-bg: var(--sh-surface-elevated-dark);
-    --sem-warn-border: var(--sh-shade-60);
-    --sem-orange: var(--sh-link-cool-1);
-    --sem-orange-bg: var(--sh-canvas-night-elevated);
-    --sem-orange-border: var(--sh-shade-60);
-    --sem-danger: var(--sh-on-dark);
-    --sem-danger-bg: var(--sh-shade-70);
-    --sem-danger-border: var(--sh-on-dark);
-    --sem-purple: var(--sh-link-cool-3);
-    --sem-purple-bg: var(--sh-surface-elevated-dark);
-
-    --med-bronze: var(--sh-link-cool-2);
-    --med-bronze-bg: var(--sh-canvas-night-elevated);
-    --med-bronze-border: var(--sh-shade-60);
-    --med-silver: var(--sh-link-cool-3);
-    --med-silver-bg: var(--sh-surface-elevated-dark);
-    --med-silver-border: var(--sh-shade-60);
-    --med-gold: var(--sh-on-dark);
-    --med-gold-bg: var(--sh-surface-elevated-dark);
-    --med-gold-border: var(--sh-link-mint);
-
-    --code-kw: var(--sh-link-mint);
-    --code-fn: var(--sh-link-cool-3);
-    --code-str: var(--sh-link-cool-1);
-    --code-cm: var(--sh-shade-50);
-    --code-col: var(--sh-on-dark);
-
-    --canvas-stage-bg: var(--sh-canvas-night);
-    --shadow-bento-hover: var(--sh-elev-1);
-    --shadow-card: var(--sh-elev-1);
-    --shadow-card-hover: var(--sh-elev-1);
-    --shadow-control: none;
-    --shadow-popover: var(--sh-elev-2);
-    --shadow-modal: var(--sh-elev-2);
-    --shadow-canvas: var(--sh-elev-2);
-    --scrollbar-thumb: var(--sh-shade-70);
-    --scrollbar-thumb-hover: var(--sh-shade-50);
-
-    --ground: var(--bg-ground);
-    --rail: var(--bg-rail);
-    --panel: var(--bg-surface);
-    --surface: var(--bg-elevated);
-    --surface-hover: var(--bg-hover);
-    --border: var(--border-default);
-    --text: var(--text-primary);
-    --mn-white: var(--sh-on-dark);
-    --mn-ink: var(--sh-canvas-night);
-    --mn-code: var(--bg-code);
-    --accent-ui: var(--sh-on-dark);
-  }
+  /* Token Aliases */
+  --ground: var(--bg-ground);
+  --rail: var(--bg-rail);
+  --panel: var(--bg-surface);
+  --surface: var(--bg-elevated);
+  --surface-hover: var(--bg-hover);
+  --border: var(--border-default);
+  --text: var(--text-primary);
+  --mn-white: var(--sh-on-dark);
+  --mn-ink: var(--sh-canvas-night);
+  --mn-code: var(--bg-code);
+}

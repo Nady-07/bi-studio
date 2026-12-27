@@ -41,12 +41,12 @@
     gap: 10px; min-width: 0; flex-wrap: wrap;
   }
   .kpi-lab-title {
-    font-family: var(--font-display); font-size: 14px; font-weight: 700;
+    font-family: var(--font-display); font-size: var(--fs-md); font-weight: 700;
     letter-spacing: 0.03em; color: var(--text); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
   }
   .kpi-lab-sub {
-    font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted);
+    font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted);
     white-space: nowrap; flex-shrink: 0;
   }
   .kpi-lab-actions {
@@ -62,12 +62,12 @@
   .icon-card:hover { transform: translateY(-2px); }
   .icon-preview-box { width: 64px; height: 64px; border-radius: var(--radius-sm); display: grid; place-items: center; flex-shrink: 0; }
   .icon-card-name {
-    font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
+    font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 700;
     letter-spacing: 0.03em; text-align: center; color: var(--text);
     width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .icon-card-cat {
-    font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted);
+    font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted);
     margin-top: -3px; text-align: center; width: 100%;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
