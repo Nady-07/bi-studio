@@ -1,0 +1,175 @@
+/* ============================================================================
+   View: BI Design — KPI Cards Lab & 36 Executive KPI Icons Library
+   ============================================================================ */
+
+  .icon-btn { border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-secondary); display: grid; place-items: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+  .card-live-bar {
+    padding: 14px 16px; display: grid;
+    grid-template-columns: 1.55fr 0.85fr 0.85fr 1fr 0.72fr 1.25fr 0.88fr;
+    gap: 10px; margin-bottom: 20px; align-items: end;
+  }
+
+  @media (max-width: 1060px) {
+    .card-live-bar { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+}
+
+  .kpi-cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px;
+  }
+  .kpi-lab-card {
+    overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+    transition: border-color 150ms var(--ease), transform 150ms var(--ease);
+  }
+  .kpi-lab-card:hover { transform: translateY(-2px); }
+  .kpi-lab-stage {
+    padding: 20px 18px; display: grid; place-items: center; min-height: 176px;
+  }
+  .kpi-lab-stage.light-bg { background: #E9E9E9; }
+  .kpi-lab-stage.dark-bg { background: #080808; }
+  .kpi-lab-stage svg { width: 100%; max-width: 302px; height: auto; display: block; }
+  .kpi-lab-foot {
+    padding: 12px 14px 13px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  }
+  .kpi-lab-meta {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; min-width: 0; flex-wrap: wrap;
+  }
+  .kpi-lab-title {
+    font-family: var(--font-display); font-size: 14px; font-weight: 700;
+    letter-spacing: 0.03em; color: var(--text); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .kpi-lab-sub {
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .kpi-lab-actions {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%;
+  }
+
+  .icons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 14px; }
+  .icon-card {
+    padding: 16px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    min-width: 0; overflow: hidden;
+    transition: border-color 140ms var(--ease), transform 140ms var(--ease);
+  }
+  .icon-card:hover { transform: translateY(-2px); }
+  .icon-preview-box { width: 64px; height: 64px; border-radius: var(--radius-sm); display: grid; place-items: center; flex-shrink: 0; }
+  .icon-card-name {
+    font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
+    letter-spacing: 0.03em; text-align: center; color: var(--text);
+    width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .icon-card-cat {
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted);
+    margin-top: -3px; text-align: center; width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .icon-card-actions {
+    width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 4px;
+  }
+  .kpi-lab-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .icon-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .icon-card.assigned {
+    border-color: var(--accent-fg);
+    background: var(--bg-elevated);
+    box-shadow: 0 0 0 1px var(--accent-fg), var(--shadow-card);
+  }
+  @media (max-width: 720px) {
+    .kpi-cards-grid { grid-template-columns: 1fr; }
+}
+  html[data-ui-theme="light"] .kpi-lab-card {
+    border-color: transparent;
+  }
+  html[data-ui-theme="light"] .icon-card {
+    border-color: transparent;
+  }
+  .icon-btn {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-weight: 500;
+    box-shadow: none;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  html[data-ui-theme="light"] .kpi-lab-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .icon-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .card-live-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .kpi-lab-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .icon-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .kpi-lab-card:hover {
+    background: var(--sh-canvas-light);
+    border-color: var(--sh-ink);
+    box-shadow: var(--sh-elev-3);
+    transform: none;
+  }
+  html[data-ui-theme="light"] .icon-card:hover {
+    background: var(--sh-canvas-light);
+    border-color: var(--sh-ink);
+    box-shadow: var(--sh-elev-3);
+    transform: none;
+  }
+  html[data-ui-theme="dark"] .kpi-lab-card:hover {
+    background: var(--sh-canvas-night-elevated);
+    border-color: var(--sh-shade-50);
+    box-shadow: var(--sh-elev-1);
+    transform: none;
+  }
+  html[data-ui-theme="dark"] .icon-card:hover {
+    background: var(--sh-canvas-night-elevated);
+    border-color: var(--sh-shade-50);
+    box-shadow: var(--sh-elev-1);
+    transform: none;
+  }
+  .kpi-lab-foot {
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+  }
+  .icon-preview-box.light-bg { background: var(--sh-canvas-cream); border: 1px solid var(--sh-hairline-light); }
+  .icon-preview-box.dark-bg { background: var(--sh-canvas-night); border: 1px solid var(--sh-hairline-dark); }
+  @media (max-width: 767px) {
+    .kpi-cards-grid { grid-template-columns: 1fr; }
+}

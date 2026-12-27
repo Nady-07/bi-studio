@@ -1,0 +1,638 @@
+/* ============================================================================
+   View: Guide & KPIs — Workflow Checklist & Domain KPI Blueprint
+   ============================================================================ */
+
+  .goal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .goal-chip {
+    cursor: pointer; transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .dom-badge {
+    text-transform: uppercase;
+  }
+
+  .dom-flow-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  .dom-flow-step {
+    flex: 1 1 130px;
+    min-width: 120px;
+    background: var(--ground);
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .dom-flow-num { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+  .dom-flow-name { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .dom-flow-note { font-size: 12.5px; color: var(--text-secondary); line-height: 1.35; }
+  .dom-panel {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dom-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .dom-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .dom-list li { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; padding-left: 12px; position: relative; }
+  .dom-list li::before { content: '▪'; position: absolute; left: 0; color: var(--text-muted); }
+  .dom-list strong { color: var(--text); }
+
+  .dom-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dom-kpi-card {
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dom-kpi-card:hover { border-color: var(--border-strong); }
+  .dom-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .dom-kpi-target { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--sem-success); }
+  .dom-kpi-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+  .dom-kpi-formula {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 7px 9px;
+    background: var(--ground);
+    border: 1px solid var(--border);
+    color: var(--text);
+    overflow-x: auto;
+  }
+  .dom-kpi-trap {
+    font-size: 12.5px;
+    color: var(--sem-warn);
+    background: var(--sem-warn-bg);
+    border-left: 2px solid #F59E0B;
+    padding: 6px 8px;
+    line-height: 1.4;
+  }
+  .dom-kpi-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+  .dom-banner-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 13px;
+    border-left: 3px solid var(--mn-white);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .dom-banner-strip strong { color: var(--text); }
+  @media (max-width: 1020px) {
+    .dom-kpi-grid { grid-template-columns: 1fr; } }
+  #viewGuide {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .dom-badge {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dom-kpi-pillar {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .goal-chip {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .goal-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+  }
+  .dom-kpi-target {
+    font-variant-numeric: tabular-nums;
+  }
+  .dom-panel { min-width: 0; }
+  .dom-kpi-card { min-width: 0; }
+  @media (max-width: 960px) {
+    .dom-kpi-grid { grid-template-columns: 1fr; } }
+  html[data-ui-theme="light"] .guide-top-bar {
+    border-color: transparent;
+  }
+  html[data-ui-theme="light"] .guide-card {
+    border-color: transparent;
+  }
+  html[data-ui-theme="light"] .guide-blueprint {
+    border-color: transparent;
+  }
+  html[data-ui-theme="light"] .guide-details-card {
+    border-color: transparent;
+  }
+  html[data-ui-theme="light"] .dom-panel {
+    border-color: transparent;
+  }
+  html[data-ui-theme="light"] .dom-kpi-card {
+    border-color: transparent;
+  }
+  html[data-ui-theme="light"] .dom-flow-strip {
+    border-color: transparent;
+  }
+  .guide-shell {
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .guide-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .guide-top-left { display: flex; flex-direction: column; gap: 4px; min-width: 220px; flex: 1; }
+  .guide-progress-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .guide-progress-stat {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .guide-progress-track {
+    width: 150px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .guide-progress-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--accent-fg);
+    transition: width 220ms var(--ease);
+  }
+  .guide-progress-fill.complete { background: #16A34A; }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    transition: box-shadow 180ms var(--ease), border-color 180ms var(--ease);
+  }
+  .guide-card:hover { box-shadow: var(--shadow-bento-hover); }
+  .guide-card.is-done { border-color: var(--sem-success-border); }
+  .guide-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .guide-card-title-wrap { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+  .guide-step-badge {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .guide-card-goal { margin-top: 2px; }
+  .guide-time-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .guide-checks { display: flex; flex-direction: column; gap: 2px; }
+  .guide-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 6px 6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 120ms var(--ease);
+  }
+  .guide-check-row:hover { background: var(--bg-elevated); }
+  .guide-check-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .guide-check-row.checked span { text-decoration: line-through; color: var(--text-muted); }
+  .guide-avoid {
+    line-height: 1.42;
+  }
+  .guide-avoid strong { font-weight: 700; }
+  .guide-card-foot {
+    margin-top: auto;
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .guide-blueprint {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .guide-blueprint-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .guide-blueprint-title {
+    margin-top: 4px;
+  }
+  .guide-blueprint-sub { margin-top: 3px; }
+  .guide-blueprint-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .guide-grain-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .guide-grain-bar strong { color: var(--text-primary); }
+  .guide-grain-bar code { font-family: var(--font-mono); font-size: 12px; color: var(--accent-fg); }
+
+  .guide-kpi-wrap .dom-kpi-card { border-radius: var(--radius-bento); padding: 16px 18px; }
+  .guide-details-card {
+    overflow: hidden;
+  }
+  .guide-details-card > summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .guide-details-card > summary::-webkit-details-marker { display: none; }
+  .guide-details-card[open] > summary { border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); }
+  .guide-details-body {
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .guide-grid { grid-template-columns: 1fr; }
+    .guide-details-body { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .guide-top-bar { padding: 14px 16px; }
+    .guide-card { padding: 15px 16px; border-radius: 18px; }
+    .guide-blueprint { padding: 15px 16px; border-radius: 18px; }
+    .guide-progress-track { width: 110px; } }
+  .goal-chip {
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 12px;
+  }
+  .guide-shell {
+    max-width: 1280px;
+  }
+  .guide-blueprint-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 330;
+    line-height: 1.14;
+    letter-spacing: 0;
+    color: var(--text-primary);
+  }
+  .guide-top-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 330;
+    line-height: 1.2;
+    letter-spacing: 0.42px;
+    color: var(--text-primary);
+  }
+  .guide-card-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.3px;
+    text-transform: none;
+    color: var(--text-primary);
+  }
+  .dom-panel-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.3px;
+    text-transform: none;
+    color: var(--text-primary);
+  }
+  .dom-kpi-name {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.3px;
+    text-transform: none;
+    color: var(--text-primary);
+  }
+  .guide-top-sub {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .guide-card-goal {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .guide-blueprint-sub {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .guide-check-row {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5; color: var(--text-primary); }
+  .guide-check-row input[type="checkbox"] {
+    accent-color: var(--bg-active);
+  }
+  html[data-ui-theme="light"] .guide-top-bar {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .guide-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .guide-blueprint {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .guide-details-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .dom-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .dom-kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .dom-flow-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .dom-flow-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .dom-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .dom-kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .dom-banner-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .guide-top-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .guide-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .guide-blueprint {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .guide-details-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .guide-top-bar {
+    background: var(--sh-pistachio-10);
+    border: 1px solid var(--sh-hairline-light);
+    color: var(--sh-ink);
+  }
+  html[data-ui-theme="light"] .guide-grain-bar {
+    background: var(--sh-pistachio-10);
+    border: 1px solid var(--sh-hairline-light);
+    color: var(--sh-ink);
+  }
+  html[data-ui-theme="light"] .guide-card.is-done {
+    background: var(--sh-aloe-10);
+    border: 1px solid var(--sh-ink);
+    color: var(--sh-ink);
+    box-shadow: var(--sh-elev-3);
+  }
+  html[data-ui-theme="light"] .guide-card:hover {
+    background: var(--sh-canvas-light);
+    border-color: var(--sh-ink);
+    box-shadow: var(--sh-elev-3);
+    transform: none;
+  }
+  html[data-ui-theme="light"] .dom-kpi-card:hover {
+    background: var(--sh-canvas-light);
+    border-color: var(--sh-ink);
+    box-shadow: var(--sh-elev-3);
+    transform: none;
+  }
+  html[data-ui-theme="light"] .guide-card.is-done:hover {
+    background: var(--sh-aloe-10);
+    border-color: var(--sh-ink);
+    box-shadow: var(--sh-elev-3);
+  }
+  html[data-ui-theme="dark"] .guide-top-bar {
+    background: var(--sh-surface-elevated-dark);
+    border: 1px solid var(--sh-hairline-dark);
+    box-shadow: var(--sh-elev-1);
+    color: var(--sh-on-dark);
+  }
+  html[data-ui-theme="dark"] .guide-grain-bar {
+    background: var(--sh-surface-elevated-dark);
+    border: 1px solid var(--sh-hairline-dark);
+    box-shadow: var(--sh-elev-1);
+    color: var(--sh-on-dark);
+  }
+  html[data-ui-theme="dark"] .guide-card.is-done {
+    background: var(--sh-surface-elevated-dark);
+    border: 1px solid var(--sh-on-dark);
+    box-shadow: var(--sh-elev-1);
+  }
+  html[data-ui-theme="dark"] .guide-card:hover {
+    background: var(--sh-canvas-night-elevated);
+    border-color: var(--sh-shade-50);
+    box-shadow: var(--sh-elev-1);
+    transform: none;
+  }
+  html[data-ui-theme="dark"] .dom-kpi-card:hover {
+    background: var(--sh-canvas-night-elevated);
+    border-color: var(--sh-shade-50);
+    box-shadow: var(--sh-elev-1);
+    transform: none;
+  }
+
+  .guide-top-bar {
+    padding: 24px;
+  }
+
+  .guide-card {
+    padding: 24px;
+  }
+
+  .guide-blueprint {
+    padding: 24px;
+  }
+  .guide-step-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .guide-card.is-done .guide-step-badge {
+    background: var(--bg-active);
+    color: var(--text-on-active);
+    border-color: var(--bg-active);
+  }
+  .guide-progress-track {
+    background: var(--border-default);
+    border-radius: var(--radius-pill);
+  }
+  html[data-ui-theme="light"] .guide-progress-fill {
+    background: var(--sh-primary);
+  }
+  html[data-ui-theme="light"] .guide-progress-fill.complete {
+    background: var(--sh-primary);
+  }
+  html[data-ui-theme="dark"] .guide-progress-fill {
+    background: var(--sh-on-dark);
+  }
+  html[data-ui-theme="dark"] .guide-progress-fill.complete {
+    background: var(--sh-on-dark);
+  }
+  .guide-avoid {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .guide-time-pill {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  .dom-badge {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  .dom-kpi-pillar {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  html[data-ui-theme="light"] .guide-time-pill {
+    background: var(--sh-shade-30);
+    color: var(--sh-ink);
+    border-color: transparent;
+  }
+  @media (max-width: 767px) {
+    .guide-blueprint-title { font-size: 26px; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .guide-details-body { grid-template-columns: 1fr; }
+    .guide-top-bar { padding: 18px 16px; }
+    .guide-card { padding: 18px 16px; }
+    .guide-blueprint { padding: 18px 16px; } }

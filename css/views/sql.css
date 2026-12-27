@@ -1,0 +1,653 @@
+/* ============================================================================
+   View: SQL Checks — Extract, AI Prompt, Visual ERD & Medallion Handbook
+   ============================================================================ */
+
+  .schema-pill-strip { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--panel); border: 1px solid var(--border); }
+  .schema-table-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .schema-table-pill:hover { border-color: var(--ring); background: var(--surface-hover); }
+  .sql-extract-cta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sql-extract-cta-row .btn { flex: 1 1 140px; justify-content: center; }
+
+  .sql-handbook-inner {
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .medallion-pill { text-transform: uppercase;
+  }
+
+  .sql-mapper-card {
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sql-mapper-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px;
+    align-items: end;
+  }
+  .sql-ph {
+    padding: 0 3px;
+    font-weight: 600;
+  }
+
+  .sql-layer-banner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sql-layer-desc { margin-top: 3px; max-width: 700px; }
+
+  .sql-step-list { display: flex; flex-direction: column; gap: 14px; }
+  .sql-step-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 140ms var(--ease);
+  }
+  .sql-step-card.done { border-color: var(--sem-success-border); }
+  .sql-step-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .sql-step-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 240px; }
+  .sql-step-check { width: 16px; height: 16px; margin-top: 3px; cursor: pointer; flex-shrink: 0; }
+  .sql-step-title { font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sql-step-card.done .sql-step-title-txt { text-decoration: line-through; color: var(--text-muted); }
+  .sql-step-why { margin-top: 3px; }
+  .sql-step-foot {
+    padding: 9px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .sql-step-foot strong { color: var(--text-secondary); font-weight: 600; }
+  .sql-layer-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+  }
+
+  .dq-section-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .dq-section-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .dq-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .dq-table th {
+    text-align: left;
+    text-transform: uppercase;
+    padding: 9px 12px;
+    white-space: nowrap;
+  }
+  .dq-table td {
+    padding: 8px 12px;
+    vertical-align: middle;
+  }
+  .dq-runlog-table th { padding: 7px 6px; }
+  .dq-runlog-table td { padding: 7px 6px; }
+  .dq-runlog-table th:first-child { padding-left: 12px; }
+  .dq-runlog-table td:first-child { padding-left: 12px; }
+  .dq-runlog-table th:last-child { padding-right: 10px; }
+  .dq-runlog-table td:last-child { padding-right: 10px; }
+  .dq-table tr:last-child td { border-bottom: none; }
+  .dq-glance-row { cursor: pointer; transition: background 120ms var(--ease); }
+  .dq-glance-row:hover td { background: var(--tint-1); color: var(--text); }
+
+  .dq-prio {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dq-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dq-expect-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dq-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .dq-status-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2px;
+    gap: 2px;
+  }
+  .dq-st-btn {
+    cursor: pointer;
+    transition: all 120ms var(--ease);
+  }
+  .dq-st-btn:hover { color: var(--text); }
+  .dq-st-btn.active.st-pass { background: var(--sem-success-bg); color: var(--sem-success); border: none; }
+  .dq-st-btn.active.st-fail { background: var(--sem-danger-bg); color: var(--sem-danger); border: none; }
+  .dq-st-btn.active.st-review { background: var(--sem-warn-bg); color: var(--sem-warn); border: none; }
+  .dq-st-btn.active.st-pending { background: var(--bg-active); color: var(--text-on-active); border: none; }
+
+  .dq-dim-card.st-fail-border { border-color: var(--sem-danger-border); }
+  .dq-dim-card.st-review-border { border-color: var(--sem-warn-border); }
+
+  .dq-toggle-list { display: flex; flex-direction: column; }
+  .dq-toggle-item { border-top: 1px solid var(--border); }
+  .dq-toggle-item:first-child { border-top: none; }
+  .dq-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    user-select: none;
+    background: transparent;
+    transition: background 120ms var(--ease);
+  }
+  .dq-toggle-bar:hover { background: var(--tint-1); }
+  .dq-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+  .dq-chev {
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+    transition: transform 150ms var(--ease);
+    flex-shrink: 0;
+  }
+  .dq-toggle-item.open .dq-chev { transform: rotate(90deg); color: var(--text); }
+  .dq-sub-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-ui);
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+  .dq-sub-title { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .dq-toggle-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .dq-toggle-body {
+    display: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.045);
+  }
+  .dq-toggle-item.open .dq-toggle-body { display: block; }
+
+  .dq-log-input {
+    width: 100%;
+    padding: 5px 8px;
+    
+  }
+  .dq-log-select {
+    padding: 5px 6px;
+    
+    cursor: pointer;
+  }
+  .dq-legend-details > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .dq-legend-details > summary::-webkit-details-marker { display: none; }
+  .dq-legend-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .sql-step-card.done .sql-step-foot {
+    display: none;
+  }
+  .sql-step-card.done .sql-step-why {
+    display: none;
+  }
+  .sql-step-card.done .sql-step-head {
+    border-bottom: none;
+    padding: 9px 14px;
+    opacity: 0.78;
+  }
+  .sql-mapper-details > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sql-mapper-details > summary::-webkit-details-marker { display: none; }
+  .sql-mapper-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .sql-mapper-details[open] .sql-mapper-grid { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+  .dq-rule-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-radius: var(--radius-md);
+    padding: 8px 14px;
+  }
+  .dq-dim-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dq-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 120ms var(--ease);
+  }
+  .dq-step-pill .dq-dot.st-pass { background: var(--sem-success-bg); color: var(--sem-success); border: 1px solid var(--sem-success-border); }
+  .dq-step-pill .dq-dot.st-fail { background: var(--sem-danger-bg); color: var(--sem-danger); border: 1px solid var(--sem-danger-border); }
+  .dq-step-pill .dq-dot.st-review { background: var(--sem-warn-bg); color: var(--sem-warn); border: 1px solid var(--sem-warn-border); }
+  .dq-step-pill .dq-dot.st-pending { background: var(--tint-2); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+  .dq-one-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .sql-layer-title {
+    margin-bottom: 5px;
+  }
+  #viewSql {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .pb-chip {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dq-expect-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .medallion-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dq-prio {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dq-status-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pb-chip {
+    display: inline-flex;
+    align-items: center;
+  }
+  .dq-step-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dq-st-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dq-step-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+  }
+  .dq-step-pill.active {
+    font-weight: 600;
+  }
+  #sqlTopCount {
+    font-variant-numeric: tabular-nums;
+  }
+  .sql-step-card.next-up {
+    box-shadow: inset 3px 0 0 var(--accent-fg), var(--shadow-card);
+  }
+  .dq-rule-strip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+  }
+  .dq-rule-strip strong { color: var(--text-primary); }
+  .sql-ph {
+    border-color: var(--sem-warn-border);
+  }
+  .dq-legend-code {
+    border-color: var(--sem-warn-border);
+  }
+  .dq-section-card { min-width: 0; }
+  .pb-card { min-width: 0; }
+  .dq-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dq-runlog-table { width: 100%; min-width: 720px; }
+  html[data-ui-theme="light"] .sql-step-card {
+    border-color: transparent;
+  }
+  .dq-step-pill {
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 12px;
+  }
+  .dq-st-btn {
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 12px;
+  }
+  .dq-step-pill.active {
+    background: var(--bg-active);
+    color: var(--text-on-active);
+    border-color: var(--bg-active);
+  }
+  .sql-handbook-inner {
+    max-width: 1280px;
+  }
+  .sql-layer-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 330;
+    line-height: 1.14;
+    letter-spacing: 0;
+    color: var(--text-primary);
+  }
+  .sql-step-title-txt {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.3px;
+    text-transform: none;
+    color: var(--text-primary);
+  }
+  .dq-section-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.3px;
+    text-transform: none;
+    color: var(--text-primary);
+  }
+  .sql-layer-desc {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .sql-step-why {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .dq-rule-strip {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .sql-step-check {
+    accent-color: var(--bg-active);
+  }
+  html[data-ui-theme="light"] .sql-step-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .pb-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .sql-mapper-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .sql-step-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .dq-section-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-ui-theme="light"] .dq-rule-strip {
+    background: var(--sh-pistachio-10);
+    border: 1px solid var(--sh-hairline-light);
+    color: var(--sh-ink);
+  }
+  html[data-ui-theme="dark"] .dq-rule-strip {
+    background: var(--sh-surface-elevated-dark);
+    border: 1px solid var(--sh-hairline-dark);
+    box-shadow: var(--sh-elev-1);
+    color: var(--sh-on-dark);
+  }
+  .sql-step-head {
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+  }
+  .dq-section-head {
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+  }
+  .dq-one-nav {
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+  }
+  .sql-step-foot {
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+  }
+  .dq-rule-strip { border-left: 3px solid var(--text-primary); }
+  .sql-step-card.next-up {
+    border-color: var(--text-primary);
+  }
+  .sql-ph {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-xs);
+  }
+  .dq-legend-code {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-xs);
+  }
+  .sql-tip { color: var(--text-primary); }
+  .dq-log-input {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+  }
+  .dq-log-select {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 420;
+    line-height: 1.5;
+  }
+  .dq-log-input:focus {
+    outline: none;
+    border-color: var(--text-primary);
+    box-shadow: 0 0 0 1px var(--text-primary);
+  }
+  .dq-log-select:focus {
+    outline: none;
+    border-color: var(--text-primary);
+    box-shadow: 0 0 0 1px var(--text-primary);
+  }
+  .pb-chip {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  .dq-expect-pill {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  .medallion-pill {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  .dq-prio {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  .dq-status-pill {
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.72px;
+    padding: 4px 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+  .prio-critical .dq-dot { background: var(--text-primary); }
+  .prio-high .dq-dot { background: var(--sh-shade-60); }
+  .prio-medium .dq-dot { background: var(--sh-shade-40); }
+
+  .dq-table th {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.72px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .dq-table td {
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+  @media (max-width: 767px) {
+    .dq-step-pill {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .dq-st-btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .sql-layer-title { font-size: 26px; } }
