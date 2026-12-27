@@ -1124,7 +1124,7 @@ function syncPqFromSqlExtract(e) {
   if (e && e.preventDefault) e.preventDefault();
   const model = typeof parseSqlServerModel === 'function' ? parseSqlServerModel() : null;
   if (!model || !model.tables || !model.tables.length) {
-    showToast('Paste a SQL Server schema in 2. SQL Checks -> 1. Extract first');
+    showToast('Paste a SQL Server schema in SQL Checks → Extract first');
     return;
   }
   const fact = model.tables.find(t => t.role === 'fact' && t.columns.length > 0)

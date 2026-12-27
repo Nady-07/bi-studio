@@ -1196,7 +1196,7 @@ function syncSqlFromExtract(fullTableName = '', targetLayer = '', e = null) {
   if (e && e.preventDefault) e.preventDefault();
   const model = parseSqlServerModel();
   if (!model.tables.length) {
-    showToast('Paste your SQL Server SSMS output in 1. Extract first');
+    showToast('Paste your SQL Server SSMS output in Extract first');
     return;
   }
   const chosen = (fullTableName && model.tables.find(t => t.fullName === fullTableName))

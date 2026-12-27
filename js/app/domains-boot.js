@@ -1023,7 +1023,7 @@ function setUiTheme(theme, opts = {}) {
   } catch (e) {}
   render();
   if (!opts.silent) {
-    showToast(next === 'light' ? 'Shopify Light Cream-Mint track active (Key: T)' : 'Shopify Cinematic Night track active (Key: T)');
+    showToast(next === 'light' ? 'Light theme on (T)' : 'Dark theme on (T)');
   }
 }
 

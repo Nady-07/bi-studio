@@ -154,9 +154,9 @@
   .guide-top-left { display: flex; flex-direction: column; gap: 4px; min-width: 220px; flex: 1; }
   .guide-progress-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .guide-progress-stat {
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    font-weight: 600;
+    font-family: var(--font-ui);
+    font-size: var(--fs-sm);
+    font-weight: 500;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -169,10 +169,9 @@
   .guide-progress-fill {
     height: 100%;
     border-radius: var(--radius-pill);
-    background: var(--accent-fg);
+    background: var(--text-primary);
     transition: width 220ms var(--ease);
   }
-  .guide-progress-fill.complete { background: #16A34A; }
 
   .guide-grid {
     display: grid;
@@ -226,9 +225,9 @@
   }
   .guide-check-row.checked span { text-decoration: line-through; color: var(--text-muted); }
   .guide-avoid {
-    line-height: 1.42;
+    line-height: 1.45;
   }
-  .guide-avoid strong { font-weight: 700; }
+  .guide-avoid strong { font-weight: 600; color: var(--sem-danger); }
   .guide-card-foot {
     margin-top: auto;
     padding-top: 4px;
@@ -566,25 +565,22 @@
   }
   .guide-progress-track {
     background: var(--border-default);
+    background: color-mix(in srgb, var(--text-primary) 16%, transparent);
     border-radius: var(--radius-pill);
   }
-  html[data-ui-theme="light"] .guide-progress-fill {
-    background: var(--sh-primary);
-  }
+  html[data-ui-theme="light"] .guide-progress-fill,
   html[data-ui-theme="light"] .guide-progress-fill.complete {
-    background: var(--sh-primary);
+    background: var(--text-primary);
   }
-  html[data-ui-theme="dark"] .guide-progress-fill {
-    background: var(--sh-on-dark);
-  }
+  html[data-ui-theme="dark"] .guide-progress-fill,
   html[data-ui-theme="dark"] .guide-progress-fill.complete {
-    background: var(--sh-on-dark);
+    background: var(--text-primary);
   }
   .guide-avoid {
     background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
+    border: none;
     border-radius: var(--radius-md);
-    color: var(--text-primary);
+    color: var(--text-secondary);
     padding: 10px 12px;
     font-size: var(--fs-sm);
   }

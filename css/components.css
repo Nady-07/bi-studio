@@ -50,6 +50,37 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 8px;
+    min-width: 0;
+  }
+  .step-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .step-chip {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--bg-active);
+    color: var(--text-on-active);
+    font-family: var(--font-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    line-height: 1;
   }
 
   .pill-group {
@@ -332,6 +363,7 @@
   }
   .sec-meta {
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .contrast-card {
     padding: 10px 12px;
@@ -974,6 +1006,19 @@
     outline: none;
     border-color: var(--text-primary);
     box-shadow: 0 0 0 1px var(--text-primary);
+  }
+  #pasteCols,
+  #pasteRels,
+  #pasteMeas,
+  #sqlPasteCols,
+  #sqlPasteRels,
+  #sqlPasteMeta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    white-space: pre;
+    overflow: auto;
+    tab-size: 16;
+    line-height: 1.55;
   }
   .stat-chip {
     border-radius: var(--radius-pill);
