@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en" data-ui-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mohamed Al Nady — BI Studio &amp; Analytics Workbench (Shopify Design)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/legacy.css" />
+</head>
+<body>
+  <a href="#mainStage" class="skip-link">Skip to main content</a>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+  <div class="app-shell">
+    <!-- ==================== LEFT APP NAVIGATION RAIL ==================== -->
+    <aside class="app-rail" id="appRail" aria-label="Workspace navigation">
+      <div class="rail-brand">
+        <div class="studio-mark" aria-hidden="true">MN</div>
+        <div>
+          <div class="rail-brand-title">Mohamed Al Nady</div>
+          <div class="rail-brand-sub" id="topSpecPill">BI CHEAT SHEET</div>
+        </div>
+      </div>
+
+      <nav class="rail-nav" aria-label="Primary workspaces">
+        <div class="nav-group">
+          <div class="nav-group-label">Workflow</div>
+          <button type="button" class="nav-item active" id="viewGuideBtn" aria-current="page" onclick="setView('guide')">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 2.5H10.5L13 5V13.5H3V2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 7.5H10.5M5.5 10.2H9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+            <span>1. Guide &amp; KPIs</span>
+            <span class="nav-badge" id="guideTopCount">0/8</span>
+          </button>
+          <button type="button" class="nav-item" id="viewSqlBtn" onclick="setView('sql')">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 5.5L8 2.5L13.5 5.5L8 8.5L2.5 5.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M2.5 8.5L8 11.5L13.5 8.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11.2L8 14.2L13.5 11.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>2. SQL Checks</span>
+            <span class="nav-badge" id="sqlTopCount">0/21</span>
+          </button>
+          <button type="button" class="nav-item" id="viewPqBtn" onclick="setView('pq')">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5L9.5 8.2V12.5L6.5 13.8V8.2L2.5 3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+            <span>3. Power Query</span>
+            <span class="nav-badge" id="pqTopCount">0/6</span>
+          </button>
+          <button type="button" class="nav-item" id="viewDaxBtn" onclick="setView('dax')">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="9" width="2.6" height="4.5" stroke="currentColor" stroke-width="1.4"/><rect x="6.7" y="6" width="2.6" height="7.5" stroke="currentColor" stroke-width="1.4"/><rect x="10.9" y="2.5" width="2.6" height="11" stroke="currentColor" stroke-width="1.4"/></svg>
+            <span>4. DAX &amp; Model</span>
+            <span class="nav-badge" id="daxTopBadge">INFO</span>
+          </button>
+          <button type="button" class="nav-item" id="viewDesignBtn" onclick="enterDesignView()">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35"/><path d="M2 6.5H14M6.5 6.5V13" stroke="currentColor" stroke-width="1.25"/></svg>
+            <span>5. BI Design</span>
+            <span class="nav-badge">16:9</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="rail-footer">
+        <button type="button" class="rail-shortcut-btn" onclick="toggleShortcutsModal()">
+          <span>Keyboard Shortcuts</span>
+          <span class="kbd">?</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN APP COLUMN ==================== -->
+    <div class="app-main">
+      <!-- SINGLE SLIM CONTEXTUAL HEADER -->
+      <header class="app-header">
+        <div class="header-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileRail()" aria-label="Open workspace menu" aria-controls="appRail" aria-expanded="false">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <div class="header-crumb">
+            <h1 class="crumb-root" id="headerRootTitle">Guide &amp; KPIs</h1>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-sub" id="headerSubTitle">Workflow Checklist</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="hdr-domain-wrap" title="Switch business domain — syncs Guide KPIs, SQL, Power Query, DAX &amp; Canvas">
+            <span class="hdr-domain-dot" aria-hidden="true"></span>
+            <select id="globalDomainSelect" class="hdr-domain-select" aria-label="Select business domain" onchange="setBusinessDomain(this.value)">
+              <option value="general">Sales &amp; Finance</option>
+              <option value="bpo">BPO · GCC (TP)</option>
+              <option value="ecom">E-Commerce &amp; Retail</option>
+              <option value="hr">HR &amp; Attrition</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn" id="hdrInspectorBtn" style="display:none;" onclick="toggleDesignInspector()" aria-controls="designInspector" aria-expanded="false" title="Toggle Inspector">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M10 2.5V13.5" stroke="currentColor" stroke-width="1.4"/></svg>
+            <span class="hide-mobile">Inspector</span>
+          </button>
+
+          <button type="button" class="btn hide-mobile" onclick="copyCurrentPrimary()" id="topCopyBtn">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4V9A1.5 1.5 0 0 0 4 10.5H5.5" stroke="currentColor" stroke-width="1.4"/></svg>
+            <span id="topCopyLabel">Copy Checklist</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" onclick="downloadCurrentPrimary()" id="topDownloadBtn">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M2.5 12.5H13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="topDownloadLabel">Download .md</span>
+          </button>
+
+          <button type="button" class="btn" id="hdrFocusBtn" onclick="toggleFocusMode()" aria-pressed="false" title="Calm Focus Mode — hide sidebars (Key: F)">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>
+            <span class="hide-mobile" id="hdrFocusLabel">Focus</span>
+          </button>
+
+          <button type="button" class="btn" id="hdrThemeBtn" onclick="toggleUiTheme()" aria-pressed="false" title="Switch between Shopify Light (Cream-Mint) and Cinematic Dark track (Key: T)">
+            <span id="hdrThemeIcon" class="u-inline-icon" aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M12.8 9.9A5.2 5.2 0 0 1 6.1 3.2 5.4 5.4 0 1 0 12.8 9.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <span class="hide-mobile" id="hdrThemeLabel">Night</span>
+          </button>
+
+          <div class="more-menu-wrap">
+            <button type="button" class="btn btn-icon-only" id="moreMenuBtn" onclick="toggleMoreMenu(event)" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" title="More exports &amp; options">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="3.5" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1.2" fill="currentColor"/></svg>
+            </button>
+            <div class="more-menu" id="moreMenu" role="menu" aria-labelledby="moreMenuBtn">
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();toggleShortcutsModal()"><span>Keyboard Shortcuts</span><span class="kbd">?</span></button>
+              <div class="more-menu-sep"></div>
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();downloadCurrentPNG()"><span id="topPngLabel">Export PNG 2×</span><span class="kbd">2×</span></button>
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();downloadPBITheme()"><span>Power BI Theme</span><span class="kbd">.json</span></button>
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();downloadFullMedallionSql()"><span>Export Full SQL</span><span class="kbd">.sql</span></button>
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();downloadPqFullScript()"><span>Export Full M</span><span class="kbd">.pq</span></button>
+              <div class="more-menu-sep"></div>
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();loadContextSampleSchema()"><span>Load Sample Schema</span></button>
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();resetStudioWorkspace()"><span>Reset Workspace</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- SINGLE SUB-TAB BAR (MAX 2 HORIZONTAL BARS TOTAL) -->
+      <div class="subtab-bar active" id="subtabBar">
+        <!-- 1. Guide & KPIs Sub-Tabs -->
+        <div class="header-sub-group active" id="hdrSubGuide">
+          <div class="segmented" role="tablist" aria-label="Guide and KPIs sections">
+            <button type="button" class="seg-btn active" id="guideSubChecklistBtn" onclick="setGuideSub('checklist')" role="tab" aria-selected="true" aria-controls="guideWorkspaceContent">1. Workflow Checklist</button>
+            <button type="button" class="seg-btn" id="guideSubKpisBtn" onclick="setGuideSub('kpis')" role="tab" aria-selected="false" aria-controls="guideWorkspaceContent">2. Domain KPIs &amp; Grain</button>
+          </div>
+        </div>
+
+        <!-- 2. SQL Checks Sub-Tabs -->
+        <div class="header-sub-group" id="hdrSubSql">
+          <div class="segmented" role="tablist" aria-label="SQL Server schema workbench">
+            <button type="button" class="seg-btn active" id="sqlSubExtractBtn" onclick="setSqlSub('extract')" role="tab" aria-selected="true" aria-controls="sqlPaneExtract">1. Extract</button>
+            <button type="button" class="seg-btn" id="sqlSubPromptBtn" onclick="setSqlSub('prompt')" role="tab" aria-selected="false" aria-controls="sqlPanePrompt">2. AI SQL Prompt</button>
+            <button type="button" class="seg-btn" id="sqlSubErdBtn" onclick="setSqlSub('erd')" role="tab" aria-selected="false" aria-controls="sqlPaneErd">3. Visual ERD</button>
+          </div>
+          <span class="subtab-sep" aria-hidden="true"></span>
+          <div class="segmented" role="tablist" aria-label="Medallion SQL layers">
+            <button type="button" class="seg-btn" id="sqlLayerBronzeBtn" onclick="setSqlLayer('bronze')" role="tab" aria-selected="false" aria-controls="sqlLayerContent">Bronze 0/6</button>
+            <button type="button" class="seg-btn" id="sqlLayerSilverBtn" onclick="setSqlLayer('silver')" role="tab" aria-selected="false" aria-controls="sqlLayerContent">Silver 0/9</button>
+            <button type="button" class="seg-btn" id="sqlLayerGoldBtn" onclick="setSqlLayer('gold')" role="tab" aria-selected="false" aria-controls="sqlLayerContent">Gold 0/6</button>
+          </div>
+          <span class="subtab-sep" id="sqlDialectSep" aria-hidden="true" style="display:none;"></span>
+          <div class="segmented" id="sqlDialectGroup" role="group" aria-label="SQL dialect" style="display:none;">
+            <button type="button" class="seg-btn active" id="sqlDialectTsqlBtn" onclick="setSqlDialect('tsql')">SQL Server</button>
+            <button type="button" class="seg-btn" id="sqlDialectPostgresBtn" onclick="setSqlDialect('postgres')">PostgreSQL</button>
+            <button type="button" class="seg-btn" id="sqlDialectBigqueryBtn" onclick="setSqlDialect('bigquery')">BigQuery</button>
+          </div>
+        </div>
+
+        <!-- 3. Power Query (M) Sub-Tabs -->
+        <div class="header-sub-group" id="hdrSubPq">
+          <div class="segmented" role="tablist" aria-label="Power Query tools">
+            <button type="button" class="seg-btn active" id="pqSubStepsBtn" onclick="setPqSub('steps')" role="tab" aria-selected="true" aria-controls="pqWorkspaceContent">1. Guided Steps</button>
+            <button type="button" class="seg-btn" id="pqSubLibBtn" onclick="setPqSub('library')" role="tab" aria-selected="false" aria-controls="pqWorkspaceContent">2. M Patterns</button>
+            <button type="button" class="seg-btn" id="pqSubPromptBtn" onclick="setPqSub('prompt')" role="tab" aria-selected="false" aria-controls="pqWorkspaceContent">3. AI M Prompt</button>
+            <button type="button" class="seg-btn" id="pqSubCheckBtn" onclick="setPqSub('checklist')" role="tab" aria-selected="false" aria-controls="pqWorkspaceContent">4. M Checklist</button>
+          </div>
+        </div>
+
+        <!-- 4. DAX & Model Sub-Tabs -->
+        <div class="header-sub-group" id="hdrSubDax">
+          <div class="segmented" role="tablist" aria-label="DAX and modeling tools">
+            <button type="button" class="seg-btn active" id="daxSubExtractBtn" onclick="setDaxSub('extract')" role="tab" aria-selected="true" aria-controls="daxPaneExtract">1. Extract</button>
+            <button type="button" class="seg-btn" id="daxSubPromptBtn" onclick="setDaxSub('prompt')" role="tab" aria-selected="false" aria-controls="daxPanePrompt">2. AI Prompt</button>
+            <button type="button" class="seg-btn" id="daxSubErdBtn" onclick="setDaxSub('erd')" role="tab" aria-selected="false" aria-controls="daxPaneErd">3. Visual ERD</button>
+            <button type="button" class="seg-btn" id="daxSubLibraryBtn" onclick="setDaxSub('library')" role="tab" aria-selected="false" aria-controls="daxPaneLibrary">4. Patterns</button>
+            <button type="button" class="seg-btn" id="daxSubFormatsBtn" onclick="setDaxSub('formats')" role="tab" aria-selected="false" aria-controls="daxPaneFormats">5. Format Codes</button>
+          </div>
+        </div>
+
+        <!-- 5. BI Design Sub-Tabs + THE ONLY SVG Light/Dark Toggle -->
+        <div class="header-sub-group design-sub-row" id="hdrSubDesign">
+          <div class="segmented" role="tablist" aria-label="BI Design tools">
+            <button type="button" class="seg-btn active" id="viewCanvasBtn" onclick="setView('canvas')" role="tab" aria-selected="false" aria-controls="viewCanvas">Canvas (16:9)</button>
+            <button type="button" class="seg-btn" id="viewCardsBtn" onclick="setView('cards')" role="tab" aria-selected="false" aria-controls="viewCards">KPI Cards (8)</button>
+            <button type="button" class="seg-btn" id="viewIconsBtn" onclick="setView('icons')" role="tab" aria-selected="false" aria-controls="viewIcons">KPI Icons (36)</button>
+          </div>
+          <div class="design-mode-switch" role="group" aria-label="Power BI SVG preview theme">
+            <span class="design-mode-lbl">SVG</span>
+            <button type="button" class="design-mode-btn active" id="designModeLight" onclick="setMode('light')">Light</button>
+            <button type="button" class="design-mode-btn" id="designModeDark" onclick="setMode('dark')">Dark</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORKSPACE BODY ==================== -->
+      <div class="app-body">
+        <main class="stage" id="mainStage" tabindex="-1">
+
+          <!-- ==================== VIEW 1: WORKFLOW GUIDE & DOMAIN KPIS ==================== -->
+          <section class="stage-view active" id="viewGuide" aria-label="BI Workflow Guide and Domain KPIs">
+            <div class="stage-scroll">
+              <div class="guide-shell" id="guideWorkspaceContent"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 1: DASHBOARD CANVAS DESIGNER ==================== -->
+          <section class="stage-view canvas-stage-bg" id="viewCanvas">
+            <!-- SLIM CANVAS STUDIO BAR -->
+            <div class="canvas-stage-bar" id="canvasStageBar" role="toolbar" aria-label="Canvas quick controls">
+              <div class="csb-group">
+                <div class="csb-stepper">
+                  <button type="button" class="csb-step-btn" onclick="stepCanvasTemplate(-1)" title="Previous dashboard layout">
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button type="button" class="csb-tpl-btn" onclick="openInspectorTab('layouts')" title="Open 12 Layouts &amp; Grid Builder">
+                    <span class="csb-tpl-idx" id="csbTplIdx">01/12</span>
+                    <span id="csbTplName">Frosted Glassmorphism</span>
+                  </button>
+                  <button type="button" class="csb-step-btn" onclick="stepCanvasTemplate(1)" title="Next dashboard layout">
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+
+              </div>
+
+              <div class="csb-group">
+                <button type="button" class="csb-chip" id="csbGridChip" onclick="openInspectorTab('layouts')" title="Edit Canvas KPI &amp; Chart counts">
+                  <svg aria-hidden="true" width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="12" height="5" stroke="currentColor" stroke-width="1.4"/></svg>
+                  <span id="csbGridMeta">4 KPIs · 5 Charts</span>
+                </button>
+                <button type="button" class="csb-chip" id="csbBrandChip" onclick="openInspectorTab('brand')" title="Customize Company Logo, Themes &amp; Brand Colors">
+                  <span class="csb-swatch-pair" id="csbSwatchPair">
+                    <span class="csb-swatch" style="background:#0284C7;"></span>
+                  </span>
+                  <span id="csbBrandHex">#0284C7</span>
+                  <span class="csb-logo-dot" id="csbLogoBadge" style="display:none;">SVG</span>
+                </button>
+                <button type="button" class="csb-chip" id="csbBgChip" onclick="jumpToCanvasBackground()" title="Customize Canvas Background (Auto, Solid, or Gradient)">
+                  <span class="csb-bg-dot" id="csbBgDot" style="background:#F3F6FA;"></span>
+                  <span id="csbBgLabel">BG: Auto</span>
+                </button>
+                <button type="button" class="csb-chip" onclick="downloadPBITheme()" title="Export synced Power BI Theme (.json)">
+                  <span>.json</span>
+                </button>
+                <div class="overlay-pill" id="overlayPill">
+                  <span class="overlay-dot"></span>
+                  <span id="overlayPillText">Preview overlay active — exports stay clean</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="canvas-viewport">
+              <div class="canvas-artboard-wrap" id="canvasArtboardWrap">
+
+                <div class="preview-shell" id="previewShell">
+                  <div class="preview-layer" id="previewBase"></div>
+                  <div class="preview-layer compare-top" id="previewCompareTop" style="display:none;"></div>
+                  <div class="preview-hotspots" id="previewHotspots"></div>
+                  <span class="compare-badge left" id="cmpBadgeL" style="display:none;">LIGHT</span>
+                  <span class="compare-badge right" id="cmpBadgeR" style="display:none;">DARK</span>
+                  <div class="compare-divider" id="compareDivider" style="display:none;" role="slider" aria-label="Split compare light and dark mode" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">
+                    <div class="compare-handle" aria-hidden="true">
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M5.5 4.5L2.5 8L5.5 11.5M10.5 4.5L13.5 8L10.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-hud" role="toolbar" aria-label="Canvas preview tools">
+              <button type="button" class="hud-btn" id="hudSamples" onclick="toggleSamples()" title="Overlay live sample Power BI visuals using your KPI Slot data">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 12.5V8.5M6.2 12.5V5.5M9.8 12.5V7M13.5 12.5V3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                Sample Data <span class="kbd">S</span>
+              </button>
+              <button type="button" class="hud-btn" id="hudZones" onclick="toggleZones()" title="Show exact Power BI drop-zone coordinates (X, Y, W×H)">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2"/><path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/></svg>
+                Zones <span class="kbd">Z</span>
+              </button>
+              <button type="button" class="hud-btn active" id="hudLabels" onclick="toggleLabels()" title="Toggle editable placeholder titles">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 4H13M8 4V12.5M5.5 12.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Titles <span class="kbd">B</span>
+              </button>
+              <button type="button" class="hud-btn" id="hudEditGrid" onclick="toggleFreeformMode()" title="Drag, resize, add or delete KPI &amp; chart panels directly on the canvas (Key: E)">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 2.5H6.5V6.5H2.5V2.5ZM9.5 2.5H13.5V6.5H9.5V2.5ZM2.5 9.5H6.5V13.5H2.5V9.5ZM9.5 9.5H13.5V13.5H9.5V9.5Z" stroke="currentColor" stroke-width="1.3"/></svg>
+                Edit Grid <span class="kbd">E</span>
+              </button>
+              <div class="hud-sep"></div>
+              <button type="button" class="hud-btn" id="hudCompare" onclick="toggleCompare()" title="Drag curtain to compare Light and Dark mode">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 3V13" stroke="currentColor" stroke-width="1.4"/><rect x="8" y="3" width="6" height="10" rx="1" fill="currentColor" fill-opacity="0.22"/></svg>
+                Split L/D <span class="kbd">C</span>
+              </button>
+              <div class="hud-sep"></div>
+              <button type="button" class="hud-btn active" id="zoomFit" onclick="setZoom('fit')">Fit</button>
+              <button type="button" class="hud-btn" id="zoom75" onclick="setZoom('75')">75%</button>
+              <button type="button" class="hud-btn" id="zoom100" onclick="setZoom('100')">100%</button>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2: KPI CARDS COMPONENT LAB ==================== -->
+          <section class="stage-view" id="viewCards">
+            <div class="stage-scroll">
+              <div class="u-flex-between u-mb-3">
+                <div class="u-flex-wrap u-gap-3">
+                  <span class="sec-label">Load from Canvas Slot:</span>
+                  <div class="segmented" id="cardSlotLoadGroup" role="group" aria-label="Load metric from Canvas KPI slot">
+                    <button type="button" class="seg-btn active" data-slot="0" onclick="loadSlotToCardLab(0)">KPI 1</button>
+                    <button type="button" class="seg-btn" data-slot="1" onclick="loadSlotToCardLab(1)">KPI 2</button>
+                    <button type="button" class="seg-btn" data-slot="2" onclick="loadSlotToCardLab(2)">KPI 3</button>
+                    <button type="button" class="seg-btn" data-slot="3" onclick="loadSlotToCardLab(3)">KPI 4</button>
+                    <button type="button" class="seg-btn" data-slot="4" onclick="loadSlotToCardLab(4)">KPI 5</button>
+                    <button type="button" class="seg-btn" data-slot="5" onclick="loadSlotToCardLab(5)">KPI 6</button>
+                  </div>
+                </div>
+                <div class="u-flex-wrap u-gap-2">
+                  <button type="button" class="btn btn-sm" onclick="copyKitSVG()">Copy 8-Card Kit</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadKitPNG()">Sheet PNG 2×</button>
+                </div>
+              </div>
+
+              <div class="card-live-bar">
+                <div class="field">
+                  <label for="cardTitleIn">KPI Title</label>
+                  <input id="cardTitleIn" class="text-input" type="text" value="TOTAL REVENUE" maxlength="28" />
+                </div>
+                <div class="field narrow">
+                  <label for="cardValIn">Value</label>
+                  <input id="cardValIn" class="text-input" type="text" value="$4.82M" maxlength="12" />
+                </div>
+                <div class="field narrow">
+                  <label for="cardDeltaIn">Delta</label>
+                  <input id="cardDeltaIn" class="text-input" type="text" value="+14.2%" maxlength="12" />
+                </div>
+                <div class="field">
+                  <label for="cardTargetIn">Target / Sub</label>
+                  <input id="cardTargetIn" class="text-input" type="text" value="$14.00M" maxlength="22" placeholder="e.g. 80.0% or $5.00M" />
+                </div>
+                <div class="field narrow">
+                  <label for="cardPctIn">Attain %</label>
+                  <input id="cardPctIn" class="text-input" type="number" min="0" max="150" value="106" />
+                </div>
+                <div class="field">
+                  <label for="cardIconSel">KPI Icon</label>
+                  <select id="cardIconSel" class="select-input"></select>
+                </div>
+                <div class="field narrow">
+                  <label for="cardStatusSel">Trend</label>
+                  <select id="cardStatusSel" class="select-input">
+                    <option value="up" selected>Positive</option>
+                    <option value="down">Negative</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="cardsWorkbench" class="kpi-cards-grid"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 3: 36 EXECUTIVE KPI ICONS LIBRARY ==================== -->
+          <section class="stage-view" id="viewIcons">
+            <div class="compact-filter-bar">
+              <div class="filter-group">
+                <div class="search-wrap">
+                  <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 10.8L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <input id="iconSearch" class="search-input" type="text" placeholder="Search 36 icons (churn, margin, sla)..." />
+                </div>
+                <div class="cat-pills" id="iconCatPills"></div>
+              </div>
+
+              <div class="filter-group">
+                <select id="iconBadgeStyle" class="select-input u-w-162" aria-label="Icon badge style">
+                  <option value="raw">Clean Line (24×24)</option>
+                  <option value="soft-sq" selected>Soft Rounded Square</option>
+                  <option value="soft-cir">Soft Circle Badge</option>
+                  <option value="solid-sq">Solid Brand Gradient</option>
+                  <option value="glass-sq">Frosted Glass Badge</option>
+                  <option value="outline-sq">Swiss Outlined Ring</option>
+                </select>
+                <select id="iconStrokeSel" class="select-input u-w-94" aria-label="Stroke weight">
+                  <option value="1.5">1.5px Thin</option>
+                  <option value="1.8" selected>1.8px Std</option>
+                  <option value="2.2">2.2px Bold</option>
+                </select>
+                <select id="assignTargetSlot" class="select-input u-w-130" aria-label="Target KPI slot on canvas">
+                  <option value="0">Assign: KPI 1</option>
+                  <option value="1">Assign: KPI 2</option>
+                  <option value="2">Assign: KPI 3</option>
+                  <option value="3">Assign: KPI 4</option>
+                  <option value="4">Assign: KPI 5</option>
+                  <option value="5">Assign: KPI 6</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stage-scroll">
+              <div id="iconsGrid" class="icons-grid"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 5: DAX & DATA MODELING WORKBENCH ==================== -->
+          <section class="stage-view" id="viewDax">
+            <div class="stage-scroll">
+              <div class="dax-hero-banner">
+                <div class="dax-hero-copy">
+                  <h2>DAX &amp; Model Workbench</h2>
+                  <p id="daxStatusLine">Run INFO.VIEW.* in Power BI, paste below, get exact DAX &amp; ERD.</p>
+                </div>
+                <div class="dax-stats-strip" id="daxStatsStrip"></div>
+              </div>
+
+              <!-- SUB-VIEW 1: INFO.VIEW EXTRACTORS + PASTE PARSER -->
+              <div id="daxPaneExtract">
+                <div class="dax-split-2">
+                  <div class="u-flex-col u-gap-4">
+                    <div class="sec-head u-mb-0">
+                      <span class="sec-label">Step A · Run in Power BI Desktop &rarr; DAX Query View</span>
+                      <div class="u-flex u-gap-2">
+                        <button type="button" class="btn btn-sm btn-accent-soft" onclick="copyAllInfoQueries()">Copy All 3</button>
+                        <button type="button" class="btn btn-sm" onclick="downloadAllInfoQueries()">Download .dax</button>
+                      </div>
+                    </div>
+                    <div id="infoQueriesList" class="u-flex-col u-gap-4"></div>
+                  </div>
+
+                  <div class="u-flex-col u-gap-4">
+                    <div class="sec-head u-mb-0">
+                      <span class="sec-label">Step B · Paste Query Output (TSV / CSV)</span>
+                      <div class="u-flex u-gap-2">
+                        <span class="sec-meta" id="parseModeBadge">Live Auto-Parse</span>
+                        <button type="button" class="task-mini-btn" onclick="loadSampleModel()">Sample</button>
+                        <button type="button" class="task-mini-btn" onclick="clearPastedModel()">Clear All</button>
+                      </div>
+                    </div>
+
+                    <div class="paste-card">
+                      <div class="code-card-title">
+                        <span class="slot-tag">TAB 1</span>
+                        <span>Tables &amp; Columns</span>
+                        <span class="sec-meta u-ml-auto" id="pasteColsCount">0 cols</span>
+                        <button type="button" class="task-mini-btn" onclick="clearPasteBox('cols')">Clear</button>
+                      </div>
+                      <textarea id="pasteCols" class="paste-area" placeholder="Paste Tab 1 output (Ctrl+C -> Ctrl+V)..."></textarea>
+                    </div>
+
+                    <div class="paste-card">
+                      <div class="code-card-title">
+                        <span class="slot-tag">TAB 2</span>
+                        <span>Relationships</span>
+                        <span class="sec-meta u-ml-auto" id="pasteRelsCount">0 rels</span>
+                        <button type="button" class="task-mini-btn" onclick="clearPasteBox('rels')">Clear</button>
+                      </div>
+                      <textarea id="pasteRels" class="paste-area" placeholder="Paste Tab 2 relationships (TSV / CSV)..."></textarea>
+                    </div>
+
+                    <div class="paste-card">
+                      <div class="code-card-title">
+                        <span class="slot-tag">TAB 3</span>
+                        <span>Existing Measures (Optional)</span>
+                        <span class="sec-meta u-ml-auto" id="pasteMeasCount">0 measures</span>
+                        <button type="button" class="task-mini-btn" onclick="clearPasteBox('meas')">Clear</button>
+                      </div>
+                      <textarea id="pasteMeas" class="paste-area" placeholder="Paste Tab 3 measures to avoid duplicates..."></textarea>
+                    </div>
+
+                    <div class="schema-pill-strip" id="parsedSchemaPreview"></div>
+
+                    <div class="u-flex-wrap u-gap-3">
+                      <button type="button" class="btn btn-primary u-flex-1" onclick="setDaxSub('prompt')">Next: AI Prompt &rarr;</button>
+                      <button type="button" class="btn u-flex-1" onclick="setDaxSub('erd')">Visual ERD &amp; Audit &rarr;</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUB-VIEW 2: AI DAX & MODELING PROMPT BUILDER -->
+              <div id="daxPanePrompt" style="display:none;">
+                <div class="dax-split-2">
+                  <div class="u-flex-col u-gap-5">
+                    <div class="paste-card">
+                      <div class="sec-head u-mb-1">
+                        <span class="sec-label">1. AI Engineering Goal</span>
+                        <span class="sec-meta" id="aiGoalMeta">Schema-aware</span>
+                      </div>
+                      <div class="pill-group u-grid-2" id="aiGoalGroup">
+                        <button type="button" class="pill-opt active" data-val="new_dax" onclick="setAiGoal('new_dax')">Write New DAX</button>
+                        <button type="button" class="pill-opt" data-val="canvas_kpis" onclick="setAiGoal('canvas_kpis')">Build Canvas KPI Suite</button>
+                        <button type="button" class="pill-opt" data-val="audit_dax" onclick="setAiGoal('audit_dax')">Audit Existing DAX</button>
+                        <button type="button" class="pill-opt" data-val="model_review" onclick="setAiGoal('model_review')">Fix Star Schema Model</button>
+                      </div>
+                      <div id="canvasKpiSyncStrip" class="canvas-sync-strip" style="display:none;"></div>
+
+                      <div class="field u-mt-2">
+                        <div class="task-head-row">
+                          <label for="aiTaskInput">Business Question / Specific Measures Requested</label>
+                          <div class="task-head-actions">
+                            <span class="task-mode-badge" id="aiTaskBadge">Auto-matched</span>
+                            <button type="button" class="task-mini-btn" onclick="autoFillAiTask()">Auto-Fill</button>
+                            <button type="button" class="task-mini-btn" onclick="clearAiTask()">Clear</button>
+                          </div>
+                        </div>
+                        <textarea id="aiTaskInput" class="paste-area u-textarea-ui" placeholder="Describe the DAX measures, KPIs, or modeling questions you need..."></textarea>
+                      </div>
+
+                      <div class="goal-chips" id="aiQuickChips"></div>
+                    </div>
+
+                    <div class="paste-card">
+                      <div class="sec-head u-mb-1">
+                        <span class="sec-label">2. Enterprise Power BI Guardrails</span>
+                        <span class="sec-meta">Baked into prompt</span>
+                      </div>
+                      <div class="check-grid" id="aiGuardrailsGrid"></div>
+                    </div>
+                  </div>
+
+                  <div class="code-card">
+                    <div class="code-card-head">
+                      <div>
+                        <div class="code-card-title">Assembled AI Prompt (Schema + Rules + Goal)</div>
+                        <div class="code-card-sub" id="promptTokenMeta">0 chars · ~0 tokens</div>
+                      </div>
+                      <div class="u-flex u-gap-2">
+                        <button type="button" class="btn btn-sm" onclick="downloadModelSpecMd()">Export .md</button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="copyAiPrompt()">Copy Prompt</button>
+                      </div>
+                    </div>
+                    <div class="u-p-3">
+                      <textarea id="assembledPrompt" class="prompt-area" readonly></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUB-VIEW 3: VISUAL STAR SCHEMA ERD & AUTOMATED HEALTH AUDIT -->
+              <div id="daxPaneErd" style="display:none;">
+                <div class="u-flex-between u-mb-3">
+                  <div>
+                    <div class="u-sec-title">Star Schema ERD Studio</div>
+                    <div class="u-sec-sub">Drag cards to arrange (snaps to 16px grid) · Click card or link pill to edit · Changes sync to Extract &amp; AI Prompt</div>
+                  </div>
+                  <div class="u-flex-wrap u-gap-2">
+                    <button type="button" class="btn btn-sm" onclick="copyErdSVG()">Copy ERD SVG</button>
+                    <button type="button" class="btn btn-sm" onclick="downloadErdPNG()">PNG 2×</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="downloadErdSVG()">Download .svg</button>
+                  </div>
+                </div>
+
+                <div class="erd-toolbar" role="toolbar" aria-label="Star Schema diagram controls">
+                  <div class="erd-toolbar-group">
+                    <div class="erd-ctrl-pair">
+                      <span class="erd-toolbar-lbl">Layout</span>
+                      <div class="segmented">
+                        <button type="button" class="seg-btn active" id="daxErdLayoutStar" onclick="setErdLayout('dax','star')">Star</button>
+                        <button type="button" class="seg-btn" id="daxErdLayoutLayers" onclick="setErdLayout('dax','layers')">Layers</button>
+                        <button type="button" class="seg-btn" id="daxErdLayoutGrid" onclick="setErdLayout('dax','grid')">Grid</button>
+                      </div>
+                    </div>
+                    <div class="erd-ctrl-pair">
+                      <span class="erd-toolbar-lbl">Cols</span>
+                      <div class="segmented">
+                        <button type="button" class="seg-btn" id="daxErdDetailKeys" onclick="setErdDetail('dax','keys')">Keys</button>
+                        <button type="button" class="seg-btn active" id="daxErdDetailCompact" onclick="setErdDetail('dax','compact')">Compact</button>
+                        <button type="button" class="seg-btn" id="daxErdDetailAll" onclick="setErdDetail('dax','all')">All</button>
+                      </div>
+                    </div>
+                    <div class="erd-ctrl-pair">
+                      <span class="erd-toolbar-lbl">Zoom</span>
+                      <div class="segmented">
+                        <button type="button" class="seg-btn" id="daxErdZoom75" onclick="setErdZoom('dax','75')">75%</button>
+                        <button type="button" class="seg-btn active" id="daxErdZoomFit" onclick="setErdZoom('dax','fit')">Fit</button>
+                        <button type="button" class="seg-btn" id="daxErdZoom100" onclick="setErdZoom('dax','100')">100%</button>
+                        <button type="button" class="seg-btn" id="daxErdZoom125" onclick="setErdZoom('dax','125')">125%</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="erd-toolbar-group">
+                    <button type="button" class="btn btn-sm btn-accent-soft" onclick="openErdComposer('dax','table')">+ Table</button>
+                    <button type="button" class="btn btn-sm btn-accent-soft" onclick="openErdComposer('dax','rel')">+ Link</button>
+                    <button type="button" class="btn btn-sm" onclick="resetErdLayout('dax')">Reset Layout</button>
+                  </div>
+                </div>
+
+                <div class="erd-composer" id="daxErdComposer"></div>
+                <div class="erd-viewport">
+                  <div class="erd-frame" id="erdPreview"></div>
+                </div>
+                <div class="erd-inspector" id="erdTableInspector" style="display:none;"></div>
+
+                <div class="audit-grid">
+                  <div class="score-box" id="auditScoreBox"></div>
+                  <div class="audit-list" id="auditFindingsList"></div>
+                </div>
+              </div>
+
+              <!-- SUB-VIEW 4: SCHEMA-MAPPED ENTERPRISE DAX PATTERN LIBRARY -->
+              <div id="daxPaneLibrary" style="display:none;">
+                <div class="card-live-bar" id="daxMapperBar">
+                  <div class="field">
+                    <label for="mapFactTable">Fact Table</label>
+                    <select id="mapFactTable" class="select-input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="mapAmountCol">Amount / Metric Col</label>
+                    <select id="mapAmountCol" class="select-input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="mapCostCol">Cost / Secondary Col</label>
+                    <select id="mapCostCol" class="select-input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="mapKeyCol">Order / Entity Key</label>
+                    <select id="mapKeyCol" class="select-input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="mapDateRef">Date Table [Date]</label>
+                    <select id="mapDateRef" class="select-input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="mapDimRef">Category / Dim Col</label>
+                    <select id="mapDimRef" class="select-input"></select>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="copyCoreDaxPack()">Copy Core Pack</button>
+                </div>
+
+                <div id="daxLibNotice" class="dax-lib-notice" style="display:none;"></div>
+                <div class="dax-lib-filter-row">
+                  <div class="cat-pills" id="daxLibCatPills"></div>
+                  <input id="daxLibSearch" class="text-input dax-lib-search" type="search" placeholder="Search DAX patterns..." aria-label="Search DAX patterns" />
+                </div>
+                <div class="dax-lib-grid" id="daxLibGrid"></div>
+              </div>
+
+              <!-- SUB-VIEW 5: POWER BI NUMERIC, KPI, DATE & TIME FORMAT CODES -->
+              <div id="daxPaneFormats" style="display:none;">
+                <div class="fmt-sandbox">
+                  <div class="field">
+                    <label for="fmtSampleNumIn">Test Number (Positive / Negative / 0)</label>
+                    <input id="fmtSampleNumIn" class="text-input pb-cell-mono" type="text" value="1482450.75" oninput="updateFmtSample('num', this.value)" />
+                  </div>
+                  <div class="field">
+                    <label for="fmtSampleDateIn">Test Date &amp; Time</label>
+                    <input id="fmtSampleDateIn" class="text-input pb-cell-mono" type="text" value="2026-08-19 14:35:08" oninput="updateFmtSample('date', this.value)" />
+                  </div>
+                  <div class="field">
+                    <label for="fmtCurrencySel">Currency</label>
+                    <select id="fmtCurrencySel" class="select-input" onchange="updateFmtSample('currency', this.value)">
+                      <option value="$" selected>$ (USD)</option>
+                      <option value="€">€ (EUR)</option>
+                      <option value="£">£ (GBP)</option>
+                      <option value="EGP ">EGP</option>
+                      <option value="SAR ">SAR</option>
+                      <option value="AED ">AED</option>
+                    </select>
+                  </div>
+                  <div class="fmt-presets" aria-label="Quick test values">
+                    <button type="button" class="task-mini-btn" onclick="applyFmtPreset('1482450.75')">1.48M</button>
+                    <button type="button" class="task-mini-btn" onclick="applyFmtPreset('0.142')">+14.2%</button>
+                    <button type="button" class="task-mini-btn" onclick="applyFmtPreset('-0.084')">-8.4%</button>
+                    <button type="button" class="task-mini-btn" onclick="applyFmtPreset('0')">Zero</button>
+                  </div>
+                </div>
+
+                <div class="dax-lib-filter-row">
+                  <div class="cat-pills" id="fmtCatPills"></div>
+                  <input id="fmtSearchIn" class="text-input dax-lib-search" type="search" placeholder="Search formats..." aria-label="Search format codes" oninput="setFmtSearch(this.value)" />
+                </div>
+
+                <div class="fmt-grid" id="fmtCodesGrid"></div>
+
+                <div class="fmt-cheat-strip">
+                  <div>
+                    <strong>3-Section Numeric Rule</strong>
+                    <span><code>POSITIVE ; NEGATIVE ; ZERO</code> — e.g. <code>▲ +0.0%;▼ -0.0%;—</code> handles up, down, and flat cleanly.</span>
+                  </div>
+                  <div>
+                    <strong>Scaling Commas</strong>
+                    <span>Each trailing comma divides by 1,000: <code>,</code> = K · <code>,,</code> = M · <code>,,,</code> = B (wrap suffix in quotes like <code>"M"</code>).</span>
+                  </div>
+                  <div>
+                    <strong>Date &amp; Time Pitfall</strong>
+                    <span>Uppercase <code>MM</code> = Month (<code>08</code>), lowercase <code>mm</code> = Minutes (<code>35</code>). <code>HH</code> = 24-hour, <code>hh</code> = 12-hour AM/PM.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 7: SQL SERVER EXTRACT & MEDALLION SQL HANDBOOK ==================== -->
+          <section class="stage-view" id="viewSql">
+            <div class="stage-scroll">
+              <!-- SQL SERVER METADATA EXTRACT -> AI SQL PROMPT -> VISUAL DB ERD -->
+              <div id="sqlWorkbenchWrap">
+                <div class="dax-hero-banner">
+                  <div class="dax-hero-copy">
+                    <h2>SQL Server Schema &amp; AI Workbench</h2>
+                    <p id="sqlExtractStatusLine">Run sys.* queries in SSMS / Azure Data Studio, paste below, get exact T-SQL &amp; ERD.</p>
+                  </div>
+                  <div class="dax-stats-strip" id="sqlStatsStrip"></div>
+                </div>
+
+                <!-- SUB-VIEW 1: T-SQL SYS.* EXTRACTORS + SSMS PASTE PARSER -->
+                <div id="sqlPaneExtract">
+                  <div class="dax-split-2">
+                    <div class="u-flex-col u-gap-4">
+                      <div class="sec-head u-mb-0">
+                        <span class="sec-label">Step A · Run in SQL Server (SSMS / Azure Data Studio)</span>
+                        <div class="u-flex u-gap-2">
+                          <button type="button" class="btn btn-sm btn-accent-soft" onclick="copyAllSqlExtractQueries()">Copy All 3</button>
+                          <button type="button" class="btn btn-sm" onclick="downloadAllSqlExtractQueries()">Download .sql</button>
+                        </div>
+                      </div>
+                      <div id="sqlExtractQueriesList" class="u-flex-col u-gap-4"></div>
+                    </div>
+
+                    <div class="u-flex-col u-gap-4">
+                      <div class="sec-head u-mb-0">
+                        <span class="sec-label">Step B · Paste SSMS Output (Copy with Headers: Ctrl+Shift+C)</span>
+                        <div class="u-flex u-gap-2">
+                          <span class="sec-meta" id="sqlParseModeBadge">Live Auto-Parse</span>
+                          <button type="button" class="task-mini-btn" onclick="loadSqlExtractSample()">Sample</button>
+                          <button type="button" class="task-mini-btn" onclick="clearSqlExtractPaste()">Clear All</button>
+                        </div>
+                      </div>
+
+                      <div class="paste-card">
+                        <div class="code-card-title">
+                          <span class="slot-tag">TAB 1</span>
+                          <span>Tables &amp; Columns</span>
+                          <span class="sec-meta u-ml-auto" id="sqlPasteColsCount">0 cols</span>
+                          <button type="button" class="task-mini-btn" onclick="clearSqlPasteBox('cols')">Clear</button>
+                        </div>
+                        <textarea id="sqlPasteCols" class="paste-area" spellcheck="false" placeholder="Paste Tab 1 SSMS output (Ctrl+Shift+C -> Ctrl+V)..."></textarea>
+                      </div>
+
+                      <div class="paste-card">
+                        <div class="code-card-title">
+                          <span class="slot-tag">TAB 2</span>
+                          <span>Foreign Keys &amp; Relationships</span>
+                          <span class="sec-meta u-ml-auto" id="sqlPasteRelsCount">0 FKs</span>
+                          <button type="button" class="task-mini-btn" onclick="clearSqlPasteBox('rels')">Clear</button>
+                        </div>
+                        <textarea id="sqlPasteRels" class="paste-area" spellcheck="false" placeholder="Paste Tab 2 foreign keys output (TSV / CSV)..."></textarea>
+                      </div>
+
+                      <div class="paste-card">
+                        <div class="code-card-title">
+                          <span class="slot-tag">TAB 3</span>
+                          <span>Row Counts &amp; Views (Optional)</span>
+                          <span class="sec-meta u-ml-auto" id="sqlPasteMetaCount">0 objects</span>
+                          <button type="button" class="task-mini-btn" onclick="clearSqlPasteBox('meta')">Clear</button>
+                        </div>
+                        <textarea id="sqlPasteMeta" class="paste-area" spellcheck="false" placeholder="Paste Tab 3 row counts &amp; views (optional)..."></textarea>
+                      </div>
+
+                      <div class="schema-pill-strip" id="sqlParsedSchemaPreview"></div>
+
+                      <div class="sql-extract-cta-row">
+                        <button type="button" class="btn btn-primary" onclick="setSqlSub('prompt')">Next: AI SQL Prompt &rarr;</button>
+                        <button type="button" class="btn" onclick="setSqlSub('erd')">Visual ERD &amp; Audit &rarr;</button>
+                        <button type="button" class="btn btn-accent-soft" onclick="syncSqlFromExtract('', 'silver')">Use in Silver DQ &rarr;</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SUB-VIEW 2: SCHEMA-AWARE SQL SERVER AI PROMPT BUILDER -->
+                <div id="sqlPanePrompt" style="display:none;">
+                  <div class="dax-split-2">
+                    <div class="u-flex-col u-gap-5">
+                      <div class="paste-card">
+                        <div class="sec-head u-mb-1">
+                          <span class="sec-label">1. SQL Server Engineering Goal</span>
+                          <span class="sec-meta" id="sqlAiGoalMeta">T-SQL · Schema-aware</span>
+                        </div>
+                        <div class="pill-group u-grid-2" id="sqlAiGoalGroup">
+                          <button type="button" class="pill-opt active" data-val="silver_dq" onclick="setSqlAiGoal('silver_dq')">Silver DQ &amp; Cleaning</button>
+                          <button type="button" class="pill-opt" data-val="gold_star" onclick="setSqlAiGoal('gold_star')">Gold Star Schema Views</button>
+                          <button type="button" class="pill-opt" data-val="kpi_sql" onclick="setSqlAiGoal('kpi_sql')">Analytical &amp; KPI SQL</button>
+                          <button type="button" class="pill-opt" data-val="audit_opt" onclick="setSqlAiGoal('audit_opt')">Audit Schema &amp; Indexes</button>
+                        </div>
+
+                        <div class="field u-mt-2">
+                          <div class="task-head-row">
+                            <label for="sqlAiTaskInput">Specific Tables, Cleaning Rules, Views, or KPIs Needed</label>
+                            <div class="task-head-actions">
+                              <span class="task-mode-badge" id="sqlAiTaskBadge">Auto-matched</span>
+                              <button type="button" class="task-mini-btn" onclick="autoFillSqlAiTask()">Auto-Fill</button>
+                              <button type="button" class="task-mini-btn" onclick="clearSqlAiTask()">Clear</button>
+                            </div>
+                          </div>
+                          <textarea id="sqlAiTaskInput" class="paste-area u-textarea-ui" placeholder="Describe the T-SQL cleaning script, Gold view, KPI query, or indexing review you need..."></textarea>
+                        </div>
+
+                        <div class="goal-chips" id="sqlAiQuickChips"></div>
+                      </div>
+
+                      <div class="paste-card">
+                        <div class="sec-head u-mb-1">
+                          <span class="sec-label">2. Enterprise T-SQL Guardrails</span>
+                          <span class="sec-meta">Baked into prompt</span>
+                        </div>
+                        <div class="check-grid" id="sqlAiGuardrailsGrid"></div>
+                      </div>
+                    </div>
+
+                    <div class="code-card">
+                      <div class="code-card-head">
+                        <div>
+                          <div class="code-card-title">Assembled SQL Server AI Prompt (Schema + FKs + Rules)</div>
+                          <div class="code-card-sub" id="sqlPromptTokenMeta">0 chars · ~0 tokens</div>
+                        </div>
+                        <div class="u-flex u-gap-2">
+                          <button type="button" class="btn btn-sm" onclick="downloadSqlModelSpecMd()">Export .md</button>
+                          <button type="button" class="btn btn-sm btn-primary" onclick="copySqlAiPrompt()">Copy Prompt</button>
+                        </div>
+                      </div>
+                      <div class="u-p-3">
+                        <textarea id="sqlAssembledPrompt" class="prompt-area" readonly></textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SUB-VIEW 3: VISUAL SQL SERVER DB ERD & HEALTH AUDIT -->
+                <div id="sqlPaneErd" style="display:none;">
+                  <div class="u-flex-between u-mb-3">
+                    <div>
+                      <div class="u-sec-title">SQL Server Database ERD Studio</div>
+                      <div class="u-sec-sub">Drag cards to arrange (snaps to 16px grid) · Click card or FK pill to edit · Changes sync to Extract, AI Prompt &amp; Silver DQ</div>
+                    </div>
+                    <div class="u-flex-wrap u-gap-2">
+                      <button type="button" class="btn btn-sm" onclick="copySqlErdSVG()">Copy ERD SVG</button>
+                      <button type="button" class="btn btn-sm" onclick="downloadSqlErdPNG()">PNG 2×</button>
+                      <button type="button" class="btn btn-sm btn-primary" onclick="downloadSqlErdSVG()">Download .svg</button>
+                    </div>
+                  </div>
+
+                  <div class="erd-toolbar" role="toolbar" aria-label="SQL Server diagram controls">
+                    <div class="erd-toolbar-group">
+                      <div class="erd-ctrl-pair">
+                        <span class="erd-toolbar-lbl">Layout</span>
+                        <div class="segmented">
+                          <button type="button" class="seg-btn active" id="sqlErdLayoutStar" onclick="setErdLayout('sql','star')">Star</button>
+                          <button type="button" class="seg-btn" id="sqlErdLayoutLayers" onclick="setErdLayout('sql','layers')">Layers</button>
+                          <button type="button" class="seg-btn" id="sqlErdLayoutGrid" onclick="setErdLayout('sql','grid')">Grid</button>
+                        </div>
+                      </div>
+                      <div class="erd-ctrl-pair">
+                        <span class="erd-toolbar-lbl">Cols</span>
+                        <div class="segmented">
+                          <button type="button" class="seg-btn" id="sqlErdDetailKeys" onclick="setErdDetail('sql','keys')">Keys</button>
+                          <button type="button" class="seg-btn active" id="sqlErdDetailCompact" onclick="setErdDetail('sql','compact')">Compact</button>
+                          <button type="button" class="seg-btn" id="sqlErdDetailAll" onclick="setErdDetail('sql','all')">All</button>
+                        </div>
+                      </div>
+                      <div class="erd-ctrl-pair">
+                        <span class="erd-toolbar-lbl">Zoom</span>
+                        <div class="segmented">
+                          <button type="button" class="seg-btn" id="sqlErdZoom75" onclick="setErdZoom('sql','75')">75%</button>
+                          <button type="button" class="seg-btn active" id="sqlErdZoomFit" onclick="setErdZoom('sql','fit')">Fit</button>
+                          <button type="button" class="seg-btn" id="sqlErdZoom100" onclick="setErdZoom('sql','100')">100%</button>
+                          <button type="button" class="seg-btn" id="sqlErdZoom125" onclick="setErdZoom('sql','125')">125%</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="erd-toolbar-group">
+                      <button type="button" class="btn btn-sm btn-accent-soft" onclick="openErdComposer('sql','table')">+ Table</button>
+                      <button type="button" class="btn btn-sm btn-accent-soft" onclick="openErdComposer('sql','rel')">+ Link</button>
+                      <button type="button" class="btn btn-sm" onclick="resetErdLayout('sql')">Reset Layout</button>
+                    </div>
+                  </div>
+
+                  <div class="erd-composer" id="sqlErdComposer"></div>
+                  <div class="erd-viewport">
+                    <div class="erd-frame" id="sqlErdPreview"></div>
+                  </div>
+                  <div class="erd-inspector" id="sqlErdTableInspector" style="display:none;"></div>
+
+                  <div class="audit-grid">
+                    <div class="score-box" id="sqlAuditScoreBox"></div>
+                    <div class="audit-list" id="sqlAuditFindingsList"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MEDALLION SQL HANDBOOK (BRONZE -> SILVER DQ -> GOLD) -->
+              <div id="sqlMedallionWrap" style="display:none;">
+                <div class="sql-handbook-inner">
+                <!-- COLLAPSIBLE SCHEMA MAPPER (CLEAN BY DEFAULT) -->
+                <details class="sql-mapper-card sql-mapper-details" id="sqlMapperDetails">
+                  <summary>
+                    <div class="sql-mapper-summary-left">
+                      <span class="sec-label u-mb-0">Schema</span>
+                      <span class="dq-legend-code" id="sqlMapperTargetPill">&lt;schema&gt;.&lt;table&gt;</span>
+                      <span class="sec-meta" id="sqlMapperHint">Click to set table &amp; column names</span>
+                    </div>
+                    <div class="u-flex-wrap u-gap-2">
+                      <button type="button" class="task-mini-btn" onclick="syncSqlFromExtract('', '', event)">Sync SQL Extract</button>
+                      <button type="button" class="task-mini-btn" onclick="syncSqlFromDaxModel(event)">Sync DAX</button>
+                      <button type="button" class="task-mini-btn" onclick="loadSqlExampleParams(event)">Example</button>
+                      <button type="button" class="task-mini-btn" onclick="resetSqlParams(event)">Clear</button>
+                    </div>
+                  </summary>
+                  <div class="sql-mapper-grid">
+                    <div class="field">
+                      <label for="sqlSchemaIn">Schema</label>
+                      <input id="sqlSchemaIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<schema>" oninput="updateSqlParam('schema', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="sqlTableIn">Table</label>
+                      <input id="sqlTableIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<table>" oninput="updateSqlParam('table', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="sqlPkIn">Primary Key</label>
+                      <input id="sqlPkIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<pk_column>" oninput="updateSqlParam('pk', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="sqlDateIn">Date Column</label>
+                      <input id="sqlDateIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<date_col>" oninput="updateSqlParam('dateCol', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="sqlMetricIn">Numeric / Metric</label>
+                      <input id="sqlMetricIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<numeric_col>" oninput="updateSqlParam('metricCol', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="sqlCatIn">String / Category</label>
+                      <input id="sqlCatIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<categorical_col>" oninput="updateSqlParam('catCol', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="sqlDimIn">Parent / Dim Table</label>
+                      <input id="sqlDimIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<parent_table>" oninput="updateSqlParam('dimTable', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="sqlFkIn">Foreign Key (FK)</label>
+                      <input id="sqlFkIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<fk_column>" oninput="updateSqlParam('fkCol', this.value)" />
+                    </div>
+                  </div>
+                </details>
+
+                <!-- ACTIVE LAYER HEADER + STEP-BY-STEP SQL CARDS -->
+                <div id="sqlLayerContent"></div>
+              </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 8: POWER BI STAGE 1 — POWER QUERY (M) ENVIRONMENT ==================== -->
+          <section class="stage-view" id="viewPq">
+            <div class="stage-scroll">
+              <div class="pq-shell">
+                <!-- COLLAPSIBLE 1-LINE QUERY PARAMETER & COLUMN MAPPER (ADHD-FRIENDLY) -->
+                <details class="sql-mapper-card sql-mapper-details" id="pqMapperFold">
+                  <summary>
+                    <div class="sql-mapper-summary-left">
+                      <span class="sec-label u-mb-0">Query Mapper</span>
+                      <span class="dq-legend-code" id="pqMapperTargetPill">&lt;gold_schema&gt;.&lt;vw_source&gt;</span>
+                      <span class="sec-meta" id="pqMapperHint">Click to set parameters &amp; columns</span>
+                    </div>
+                    <div class="u-flex-wrap u-gap-2">
+                      <button type="button" class="task-mini-btn" onclick="syncPqFromSqlExtract(event)" title="Auto-fill from SQL Server Extract schema">Sync SQL</button>
+                      <button type="button" class="task-mini-btn" onclick="syncPqFromDaxModel(event)" title="Auto-fill from DAX &amp; Model schema">Sync DAX</button>
+                      <button type="button" class="task-mini-btn" onclick="loadPqExample(event)" title="Fill Gold-layer fact_Sales example">Example</button>
+                      <button type="button" class="task-mini-btn" onclick="resetPqParams(event)" title="Clear back to replaceable placeholders">Clear</button>
+                    </div>
+                  </summary>
+                  <div class="sql-mapper-grid">
+                    <div class="field">
+                      <label for="pqServerIn">Source Path / Server Param</label>
+                      <input id="pqServerIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<source_path_or_server>" oninput="updatePqParam('server', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqDbIn">param_DatabaseName</label>
+                      <input id="pqDbIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<database_name>" oninput="updatePqParam('database', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqSchemaIn">Gold Schema</label>
+                      <input id="pqSchemaIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<gold_schema>" oninput="updatePqParam('schema', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqSourceViewIn">Source View / Table</label>
+                      <input id="pqSourceViewIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<vw_source>" oninput="updatePqParam('sourceView', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqTargetQueryIn">Target Query Name</label>
+                      <input id="pqTargetQueryIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<fact_Table>" oninput="updatePqParam('targetQuery', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqKeyColIn">Key Column</label>
+                      <input id="pqKeyColIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<KeyCol>" oninput="updatePqParam('keyCol', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqDateColIn">Date Column</label>
+                      <input id="pqDateColIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<DateCol>" oninput="updatePqParam('dateCol', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqTextColIn">Text Column</label>
+                      <input id="pqTextColIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<TextCol>" oninput="updatePqParam('textCol', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqAmountColIn">Amount Column</label>
+                      <input id="pqAmountColIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<AmountCol>" oninput="updatePqParam('amountCol', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqStartYearIn">dim_Date Start Year</label>
+                      <input id="pqStartYearIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<StartYear>" oninput="updatePqParam('startYear', this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="pqEndYearIn">dim_Date End Year</label>
+                      <input id="pqEndYearIn" class="text-input pb-cell-mono" type="text" value="" placeholder="<EndYear>" oninput="updatePqParam('endYear', this.value)" />
+                    </div>
+                  </div>
+                </details>
+
+                <!-- POWER QUERY DYNAMIC CONTENT -->
+                <div id="pqWorkspaceContent"></div>
+              </div>
+            </div>
+          </section>
+
+        </main>
+
+        <!-- ==================== CONTEXTUAL RIGHT DESIGN INSPECTOR ==================== -->
+        <aside class="inspector-drawer open" id="designInspector" aria-label="Design system inspector">
+          <div class="sidebar-tabs" role="tablist" aria-label="Design inspector panels">
+            <button type="button" class="stab active" id="tabBtnLayouts" onclick="setSidebarTab('layouts')" role="tab" aria-selected="true" aria-controls="paneLayouts">Layouts</button>
+            <button type="button" class="stab" id="tabBtnBrand" onclick="setSidebarTab('brand')" role="tab" aria-selected="false" aria-controls="paneBrand">Brand</button>
+            <button type="button" class="stab" id="tabBtnSlots" onclick="setSidebarTab('slots')" role="tab" aria-selected="false" aria-controls="paneSlots">KPIs &amp; Copy</button>
+          </div>
+
+          <div class="sidebar-scroll">
+            <!-- TAB 1: DASHBOARD LAYOUTS -->
+            <div class="tab-pane active" id="paneLayouts">
+              <div>
+                <div class="sec-head">
+                  <span class="sec-label">Canvas KPIs &amp; Charts</span>
+                  <button type="button" class="btn-ghost" id="canvasCountResetBtn" style="font-size:10px;padding:2px 6px;cursor:pointer;display:none;" onclick="resetCanvasCounts()">Auto</button>
+                </div>
+                <div class="grid-builder-box" id="canvasGridBuilder">
+                  <div class="grid-ctrl-row">
+                    <div class="grid-ctrl-head">
+                      <span class="grid-ctrl-label">KPI Cards</span>
+                      <span class="grid-ctrl-val" id="kpiCountMeta">Auto (4)</span>
+                    </div>
+                    <div class="count-pill-group cols-8" id="kpiCountGroup" role="group" aria-label="Canvas KPI count">
+                      <button type="button" class="count-pill active" data-val="auto" onclick="setCanvasKpiCount('auto')">Auto</button>
+                      <button type="button" class="count-pill" data-val="0" onclick="setCanvasKpiCount(0)">0</button>
+                      <button type="button" class="count-pill" data-val="1" onclick="setCanvasKpiCount(1)">1</button>
+                      <button type="button" class="count-pill" data-val="2" onclick="setCanvasKpiCount(2)">2</button>
+                      <button type="button" class="count-pill" data-val="3" onclick="setCanvasKpiCount(3)">3</button>
+                      <button type="button" class="count-pill" data-val="4" onclick="setCanvasKpiCount(4)">4</button>
+                      <button type="button" class="count-pill" data-val="5" onclick="setCanvasKpiCount(5)">5</button>
+                      <button type="button" class="count-pill" data-val="6" onclick="setCanvasKpiCount(6)">6</button>
+                    </div>
+                  </div>
+                  <div class="grid-ctrl-row">
+                    <div class="grid-ctrl-head">
+                      <span class="grid-ctrl-label">Chart Panels</span>
+                      <span class="grid-ctrl-val" id="chartCountMeta">Auto (5)</span>
+                    </div>
+                    <div class="count-pill-group cols-7" id="chartCountGroup" role="group" aria-label="Canvas chart count">
+                      <button type="button" class="count-pill active" data-val="auto" onclick="setCanvasChartCount('auto')">Auto</button>
+                      <button type="button" class="count-pill" data-val="1" onclick="setCanvasChartCount(1)">1</button>
+                      <button type="button" class="count-pill" data-val="2" onclick="setCanvasChartCount(2)">2</button>
+                      <button type="button" class="count-pill" data-val="3" onclick="setCanvasChartCount(3)">3</button>
+                      <button type="button" class="count-pill" data-val="4" onclick="setCanvasChartCount(4)">4</button>
+                      <button type="button" class="count-pill" data-val="5" onclick="setCanvasChartCount(5)">5</button>
+                      <button type="button" class="count-pill" data-val="6" onclick="setCanvasChartCount(6)">6</button>
+                    </div>
+                  </div>
+                  <div class="grid-ctrl-row">
+                    <div class="grid-ctrl-head">
+                      <span class="grid-ctrl-label">Chart Arrangement</span>
+                      <span class="grid-ctrl-val" id="chartLayoutMeta">Balanced</span>
+                    </div>
+                    <div class="pill-group" id="chartLayoutGroup" role="group" aria-label="Canvas chart arrangement">
+                      <button type="button" class="pill-opt active" data-val="balanced" onclick="setCanvasChartLayout('balanced')">Balanced</button>
+                      <button type="button" class="pill-opt" data-val="grid" onclick="setCanvasChartLayout('grid')">Equal Grid</button>
+                      <button type="button" class="pill-opt" data-val="hero" onclick="setCanvasChartLayout('hero')">Hero Wide</button>
+                    </div>
+                  </div>
+                  <div class="grid-ctrl-row">
+                    <div class="grid-ctrl-head">
+                      <span class="grid-ctrl-label">Page Size</span>
+                      <span class="grid-ctrl-val" id="pageSizeMeta">1280×720</span>
+                    </div>
+                    <div class="pill-group cols-4" id="pageSizeGroup" role="group" aria-label="Canvas page size">
+                      <button type="button" class="pill-opt active" data-val="16:9" onclick="setPageSize('16:9')">16:9</button>
+                      <button type="button" class="pill-opt" data-val="wide" onclick="setPageSize('wide')">Wide</button>
+                      <button type="button" class="pill-opt" data-val="16:9-hd" onclick="setPageSize('16:9-hd')">FHD</button>
+                      <button type="button" class="pill-opt" data-val="tall" onclick="setPageSize('tall')">Tall</button>
+                    </div>
+                  </div>
+                  <div class="grid-ctrl-row">
+                    <div class="grid-ctrl-head">
+                      <span class="grid-ctrl-label">Freeform Canvas</span>
+                      <span class="grid-ctrl-val" id="freeformMeta">Snap 16px</span>
+                    </div>
+                    <div class="freeform-toolbar" id="freeformBar">
+                      <button type="button" class="ff-tool-btn" id="btnFreeformToggle" onclick="toggleFreeformMode()" title="Drag &amp; resize panels directly on Canvas (Key: E)">Edit</button>
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('kpi')" title="Add a new KPI card">+ KPI</button>
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('chart')" title="Add a new Chart panel">+ Chart</button>
+                      <button type="button" class="ff-tool-btn" id="btnFreeformReset" onclick="resetFreeformZones()" title="Reset back to template layout" disabled>Reset</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="sec-head">
+                  <span class="sec-label">12 Executive Architectures</span>
+                  <span class="sec-meta">Keys 1–9, 0</span>
+                </div>
+                <div class="tpl-grid" id="tplList"></div>
+              </div>
+            </div>
+
+            <!-- TAB 2: UNIFIED BRAND DESIGN SYSTEM -->
+            <div class="tab-pane" id="paneBrand">
+
+              <!-- GROUP 1 (OPEN BY DEFAULT): BRAND & THEME -->
+              <details class="brand-accordion" id="brandGrpIdentity" open>
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">Brand &amp; Theme</span>
+                  <span class="brand-acc-right">
+                    <span class="brand-acc-dot" id="brandSumDot" style="background:#0284C7;"></span>
+                    <span class="brand-acc-meta" id="brandSumHex">#0284C7</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body">
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Client Brand Color</span>
+                      <span class="sec-meta" id="presetLabel">Ocean Sapphire</span>
+                    </div>
+                    <div class="color-input-row">
+                      <div class="color-well">
+                        <input type="color" id="colorPicker" value="#0284C7" aria-label="Brand color picker" />
+                      </div>
+                      <input type="text" id="hexInput" class="hex-field" value="#0284C7" maxlength="7" aria-label="Hex color code" />
+                      <button type="button" class="icon-btn" onclick="copyHex()" title="Copy hex color">
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4V9A1.5 1.5 0 0 0 4 10.5H5.5" stroke="currentColor" stroke-width="1.4"/></svg>
+                      </button>
+                    </div>
+                    <div class="presets-grid" id="presets"></div>
+                    <div class="sec-color-row">
+                      <span class="sec-color-lbl">Secondary</span>
+                      <div class="bg-mini-well"><input type="color" id="brandColor2Picker" value="#0EA5E9" aria-label="Secondary accent color picker" oninput="setCustomBrand2(this.value)" /></div>
+                      <input type="text" id="brandColor2Hex" class="bg-mini-hex" value="Auto" maxlength="7" aria-label="Secondary accent hex" onchange="setCustomBrand2(this.value)" />
+                      <button type="button" class="logo-mini-btn compact" id="brandColor2ResetBtn" onclick="resetCustomBrand2()" style="margin-left:auto;display:none;" title="Restore auto harmony color">Auto</button>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Canvas Themes</span>
+                      <div class="theme-filter-tabs" id="themeFilterGroup" role="group" aria-label="Filter curated canvas themes">
+                        <button type="button" class="theme-filter-btn active" data-val="all" onclick="setThemeFilter('all')">All</button>
+                        <button type="button" class="theme-filter-btn" data-val="light" onclick="setThemeFilter('light')">Light</button>
+                        <button type="button" class="theme-filter-btn" data-val="dark" onclick="setThemeFilter('dark')">Dark</button>
+                      </div>
+                    </div>
+                    <div class="theme-preset-grid" id="canvasThemesGrid"></div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Saved Client Presets</span>
+                      <span class="sec-meta" id="clientPresetsCount">0 saved</span>
+                    </div>
+                    <div class="preset-save-row">
+                      <input type="text" id="clientPresetNameIn" class="text-input" maxlength="28" placeholder="Client name (e.g. TP KSA)" aria-label="Client preset name" onkeydown="if(event.key==='Enter'){saveClientPreset();}" />
+                      <button type="button" class="btn btn-sm btn-primary" onclick="saveClientPreset()">Save</button>
+                    </div>
+                    <div class="client-preset-chips" id="clientPresetsList"></div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Company Logo (SVG)</span>
+                      <span class="sec-meta" id="companyLogoStatus">Default Mark</span>
+                    </div>
+                    <div class="logo-upload-card" id="companyLogoCard">
+                      <input type="file" id="companyLogoFileInput" accept=".svg,image/svg+xml" style="display:none;" aria-label="Upload company SVG logo" />
+
+                      <div id="companyLogoEmpty" class="logo-empty-pad">
+                        <div class="logo-dropzone" id="companyLogoDropzone" role="button" tabindex="0" onclick="triggerCompanyLogoUpload()" aria-label="Upload company SVG file" title="Drop an .svg file or click to upload — brand colors are extracted automatically">
+                          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10.5V2.5M8 2.5L5 5.5M8 2.5L11 5.5M2.5 11.5V12.5A1 1 0 0 0 3.5 13.5H12.5A1 1 0 0 0 13.5 12.5V11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          <span class="logo-drop-title">Upload Company SVG</span>
+                          <span class="logo-drop-sub">Drop .svg or click to auto-extract colors</span>
+                        </div>
+                        <div class="logo-quick-row">
+                          <button type="button" class="btn btn-sm" onclick="toggleCompanyLogoPaste()">Paste SVG</button>
+                          <button type="button" class="btn btn-sm" onclick="loadSampleCompanyLogo()">Try Sample</button>
+                        </div>
+                      </div>
+
+                      <div id="companyLogoLoaded" style="display:none;flex-direction:column;">
+                        <div class="logo-preview-stage" id="companyLogoPreviewStage">
+                          <div class="logo-thumb-box" id="companyLogoThumb"></div>
+                          <button type="button" class="logo-stage-bg-btn" id="logoStageBgBtn" onclick="toggleLogoPreviewBg()" title="Toggle preview backdrop (Dark / Light)">BG: AUTO</button>
+                        </div>
+
+                        <div class="logo-contrast-tip" id="logoContrastTip">
+                          <span>Dark logo on dark canvas</span>
+                          <div class="logo-tip-actions">
+                            <button type="button" class="logo-mini-btn compact" onclick="setCompanyLogoFrame('pill')">Light Pill</button>
+                            <button type="button" class="logo-mini-btn compact" onclick="setCompanyLogoFrame('mono')">Mono</button>
+                          </div>
+                        </div>
+
+                        <div class="logo-loaded-head">
+                          <div class="logo-loaded-info">
+                            <div class="logo-loaded-name" id="companyLogoName">company-logo.svg</div>
+                            <div class="logo-loaded-meta" id="companyLogoDims">Vector SVG · Ready</div>
+                          </div>
+                          <div class="logo-head-actions">
+                            <button type="button" class="logo-mini-btn compact" onclick="triggerCompanyLogoUpload()" title="Replace SVG file">Replace</button>
+                            <button type="button" class="logo-mini-btn compact" onclick="toggleCompanyLogoPaste()" title="Paste new SVG markup">Paste</button>
+                            <button type="button" class="icon-btn" style="width:26px;height:26px;" onclick="removeCompanyLogo()" title="Remove company logo" aria-label="Remove company logo">
+                              <svg aria-hidden="true" width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="logo-colors-wrap" id="companyLogoColorsWrap" style="display:none;">
+                          <div class="logo-colors-head">
+                            <span class="grid-ctrl-label" id="logoColorsMeta">Logo Colors</span>
+                            <span class="grid-ctrl-val" id="logoPaletteModeTag">Brand Priority</span>
+                          </div>
+                          <div class="logo-colors-bar">
+                            <button type="button" class="logo-mini-btn primary" onclick="applyLogoColorsToBrand()" title="Sync top 2 chromatic brand hues from your logo">Sync Brand</button>
+                            <button type="button" class="logo-mini-btn compact" id="logoSwapColorsBtn" onclick="swapLogoBrandColors()" title="Swap Primary (1°) and Secondary (2°) brand colors" style="display:none;">Swap 1°↔2°</button>
+                            <button type="button" class="logo-mini-btn compact" onclick="copyAllLogoColors()" title="Copy all extracted hex codes">Copy Hex</button>
+                          </div>
+                          <div class="logo-colors-grid" id="companyLogoColorsGrid"></div>
+                          <div class="logo-sync-note" id="logoSyncNote" title="Click any swatch to set Primary (1°) or use +2° for Accent">Click swatch for 1° · +2° for Accent</div>
+                        </div>
+
+                        <div class="logo-sec-block">
+                          <div class="grid-ctrl-row">
+                            <div class="grid-ctrl-head">
+                              <span class="grid-ctrl-label">Logo Mount</span>
+                              <span class="grid-ctrl-val" id="logoFrameMeta">Clean</span>
+                            </div>
+                            <div class="logo-frame-group" id="logoFrameGroup" role="group" aria-label="Company logo mount style">
+                              <button type="button" class="count-pill active" data-val="clean" onclick="setCompanyLogoFrame('clean')">Clean</button>
+                              <button type="button" class="count-pill" data-val="badge" onclick="setCompanyLogoFrame('badge')">Badge</button>
+                              <button type="button" class="count-pill" data-val="pill" onclick="setCompanyLogoFrame('pill')">Light</button>
+                              <button type="button" class="count-pill" data-val="mono" onclick="setCompanyLogoFrame('mono')">Mono</button>
+                            </div>
+                          </div>
+
+                          <div class="grid-ctrl-row">
+                            <div class="grid-ctrl-head">
+                              <span class="grid-ctrl-label">Logo Scale</span>
+                              <span class="grid-ctrl-val" id="logoSizeMeta">Balanced</span>
+                            </div>
+                            <div class="pill-group" id="logoSizeGroup" role="group" aria-label="Company logo size">
+                              <button type="button" class="pill-opt" data-val="sm" onclick="setCompanyLogoSize('sm')">Compact</button>
+                              <button type="button" class="pill-opt active" data-val="md" onclick="setCompanyLogoSize('md')">Balanced</button>
+                              <button type="button" class="pill-opt" data-val="lg" onclick="setCompanyLogoSize('lg')">Full</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <label class="logo-wm-row" title="Add a subtle 5% company emblem watermark behind canvas visuals">
+                          <span class="switch-copy">
+                            <span class="switch-title">Canvas Watermark</span>
+                            <span class="switch-sub">5% emblem behind visuals</span>
+                          </span>
+                          <span class="switch-control">
+                            <input type="checkbox" id="toggleLogoWatermark" />
+                            <span class="switch-track"></span>
+                          </span>
+                        </label>
+                      </div>
+
+                      <div class="logo-paste-box" id="companyLogoPasteBox">
+                        <textarea id="companyLogoPasteInput" class="logo-paste-area" placeholder="Paste raw &lt;svg ...&gt;...&lt;/svg&gt; markup" aria-label="Paste SVG markup"></textarea>
+                        <div class="logo-quick-row">
+                          <button type="button" class="btn btn-sm btn-primary" onclick="applyPastedCompanyLogo()">Apply SVG</button>
+                          <button type="button" class="btn btn-sm" onclick="toggleCompanyLogoPaste()">Cancel</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <!-- GROUP 2 (COLLAPSED BY DEFAULT): SURFACES & BACKGROUNDS -->
+              <details class="brand-accordion" id="brandGrpSurfaces">
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">Surfaces &amp; Backgrounds</span>
+                  <span class="brand-acc-right" title="Canvas · Charts · Nav">
+                    <span class="brand-acc-dots" aria-hidden="true">
+                      <span class="brand-acc-dot" id="brandSumSurfCanvasDot" style="background:#0F172A;"></span>
+                      <span class="brand-acc-dot" id="brandSumSurfChartDot" style="background:#1E293B;"></span>
+                      <span class="brand-acc-dot" id="brandSumSurfNavDot" style="background:#0284C7;"></span>
+                    </span>
+                    <span class="brand-acc-meta" id="brandSumSurfMeta">Auto</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body">
+                  <div class="brand-sub-block" id="canvasBgSection">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Canvas Background</span>
+                      <span class="sec-meta" id="bgModeMeta">Default</span>
+                    </div>
+                    <div class="bg-studio-card" id="canvasBgStudioCard">
+                      <div class="bg-studio-sec">
+                        <div class="pill-group" id="bgTypeGroup" role="group" aria-label="Canvas background fill mode">
+                          <button type="button" class="pill-opt active" data-val="auto" onclick="setBgType('auto')">Auto</button>
+                          <button type="button" class="pill-opt" data-val="solid" onclick="setBgType('solid')">Solid</button>
+                          <button type="button" class="pill-opt" data-val="gradient" onclick="setBgType('gradient')">Gradient</button>
+                        </div>
+                        <div class="bg-preview-bar" id="bgPreviewBar">
+                          <span class="bg-preview-tag" id="bgPreviewTagL">AUTO</span>
+                          <span class="bg-preview-tag" id="bgPreviewTagR">TEMPLATE</span>
+                        </div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="bgSolidControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Solid Fill</span>
+                          <button type="button" class="logo-mini-btn compact" onclick="generateBgFromBrand('solid')" title="Generate a legible solid background tinted from your active Brand color">From Brand</button>
+                        </div>
+                        <div class="bg-mini-color-row">
+                          <div class="bg-mini-well"><input type="color" id="bgSolidPicker" value="#0B0F1A" aria-label="Solid background color picker" oninput="setBgColor(1, this.value)" /></div>
+                          <input type="text" id="bgSolidHex" class="bg-mini-hex" value="#0B0F1A" maxlength="7" aria-label="Solid background hex" onchange="setBgColor(1, this.value)" />
+                        </div>
+                        <div class="grid-ctrl-head u-mt-1">
+                          <span class="grid-ctrl-label">Presets</span>
+                          <span class="grid-ctrl-val">Dark &amp; Light</span>
+                        </div>
+                        <div class="bg-presets-grid" id="bgSolidPresetsGrid"></div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="bgGradControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Gradient Stops</span>
+                          <button type="button" class="logo-mini-btn compact" onclick="generateBgFromBrand('gradient')" title="Generate a subtle 2-tone gradient tinted from your Brand / Logo colors">From Brand</button>
+                        </div>
+                        <div class="bg-dual-pickers">
+                          <div class="bg-picker-col">
+                            <span class="bg-picker-lbl">Start</span>
+                            <div class="bg-mini-color-row">
+                              <div class="bg-mini-well"><input type="color" id="bgGradPicker1" value="#070B18" aria-label="Gradient start color" oninput="setBgColor(1, this.value)" /></div>
+                              <input type="text" id="bgGradHex1" class="bg-mini-hex" value="#070B18" maxlength="7" aria-label="Gradient start hex" onchange="setBgColor(1, this.value)" />
+                            </div>
+                          </div>
+                          <button type="button" class="bg-swap-btn" onclick="swapBgColors()" title="Swap gradient start &amp; end colors" aria-label="Swap gradient colors">
+                            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 5.5H13M13 5.5L10.5 3M13 5.5L10.5 8M13 10.5H3M3 10.5L5.5 8M3 10.5L5.5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </button>
+                          <div class="bg-picker-col">
+                            <span class="bg-picker-lbl">End</span>
+                            <div class="bg-mini-color-row">
+                              <div class="bg-mini-well"><input type="color" id="bgGradPicker2" value="#1B1438" aria-label="Gradient end color" oninput="setBgColor(2, this.value)" /></div>
+                              <input type="text" id="bgGradHex2" class="bg-mini-hex" value="#1B1438" maxlength="7" aria-label="Gradient end hex" onchange="setBgColor(2, this.value)" />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="grid-ctrl-row">
+                          <div class="grid-ctrl-head">
+                            <span class="grid-ctrl-label">Direction</span>
+                            <span class="grid-ctrl-val" id="bgAngleMeta">135° Diagonal</span>
+                          </div>
+                          <div class="bg-angle-group" id="bgAngleGroup" role="group" aria-label="Gradient direction">
+                            <button type="button" class="bg-angle-btn active" data-val="135" onclick="setBgAngle('135')" title="135° Diagonal">↘ 135°</button>
+                            <button type="button" class="bg-angle-btn" data-val="90" onclick="setBgAngle('90')" title="90° Horizontal">→ 90°</button>
+                            <button type="button" class="bg-angle-btn" data-val="180" onclick="setBgAngle('180')" title="180° Vertical">↓ 180°</button>
+                            <button type="button" class="bg-angle-btn" data-val="45" onclick="setBgAngle('45')" title="45° Up-Right">↗ 45°</button>
+                            <button type="button" class="bg-angle-btn" data-val="radial" onclick="setBgAngle('radial')" title="Radial Spotlight">◎ Rad</button>
+                          </div>
+                        </div>
+
+                        <div class="grid-ctrl-head u-mt-1">
+                          <span class="grid-ctrl-label">Gradient Presets</span>
+                          <span class="grid-ctrl-val">12</span>
+                        </div>
+                        <div class="bg-presets-grid grad-grid" id="bgGradPresetsGrid"></div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="bgOptionsFooter" style="display:none;">
+                        <label class="logo-wm-row" style="padding:0;" title="Add a subtle corner sheen tinted from your active Brand color">
+                          <span class="switch-copy">
+                            <span class="switch-title">Brand Ambient Sheen</span>
+                          </span>
+                          <span class="switch-control">
+                            <input type="checkbox" id="toggleBgAmbient" checked onchange="setBgKeepAmbient(this.checked)" />
+                            <span class="switch-track"></span>
+                          </span>
+                        </label>
+                        <div class="bg-actions-row">
+                          <button type="button" class="logo-mini-btn" onclick="copyCanvasBgCss()" title="Copy CSS / hex background definition">Copy BG</button>
+                          <button type="button" class="logo-mini-btn compact" onclick="resetCanvasBg()" title="Restore template default background">Reset Auto</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block" id="chartBgSection">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Chart Panels</span>
+                      <span class="sec-meta" id="chartBgModeMeta">Default</span>
+                    </div>
+                    <div class="bg-studio-card" id="chartBgStudioCard">
+                      <div class="bg-studio-sec">
+                        <div class="pill-group cols-4" id="chartBgTypeGroup" role="group" aria-label="Chart panel background mode">
+                          <button type="button" class="pill-opt active" data-val="auto" onclick="setChartBgType('auto')">Auto</button>
+                          <button type="button" class="pill-opt" data-val="solid" onclick="setChartBgType('solid')">Solid</button>
+                          <button type="button" class="pill-opt" data-val="gradient" onclick="setChartBgType('gradient')">Grad</button>
+                          <button type="button" class="pill-opt" data-val="glass" onclick="setChartBgType('glass')">Glass</button>
+                        </div>
+                        <div class="chart-bg-stage" id="chartBgStagePreview">
+                          <div class="chart-bg-mini-card" id="chartBgMiniCard">
+                            <span class="chart-bg-mini-title" id="chartBgMiniTitle">Chart Surface · Auto</span>
+                            <span class="chart-bg-mini-bars" id="chartBgMiniBars">
+                              <span style="height:48%;background:#0284C7;"></span>
+                              <span style="height:82%;background:#0284C7;"></span>
+                              <span style="height:64%;background:#38BDF8;"></span>
+                              <span style="height:100%;background:#0284C7;"></span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="chartBgScopeWrap" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Scope</span>
+                          <span class="grid-ctrl-val" id="chartBgScopeMeta">Charts Only</span>
+                        </div>
+                        <div class="pill-group cols-2" id="chartBgScopeGroup" role="group" aria-label="Chart surface scope">
+                          <button type="button" class="pill-opt active" data-val="charts" onclick="setChartBgScope('charts')">Charts Only</button>
+                          <button type="button" class="pill-opt" data-val="all" onclick="setChartBgScope('all')">Charts + KPIs</button>
+                        </div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="chartBgSolidControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Solid Fill</span>
+                          <button type="button" class="logo-mini-btn compact" onclick="generateChartBgFromBrand('solid')" title="Generate a brand-tinted chart panel fill">From Brand</button>
+                        </div>
+                        <div class="bg-mini-color-row">
+                          <div class="bg-mini-well"><input type="color" id="chartBgSolidPicker" value="#131B2E" aria-label="Chart solid color picker" oninput="setChartBgColor(1, this.value)" /></div>
+                          <input type="text" id="chartBgSolidHex" class="bg-mini-hex" value="#131B2E" maxlength="7" aria-label="Chart solid hex" onchange="setChartBgColor(1, this.value)" />
+                        </div>
+                        <div class="grid-ctrl-head u-mt-1">
+                          <span class="grid-ctrl-label">Presets</span>
+                          <span class="grid-ctrl-val">Dark &amp; Light</span>
+                        </div>
+                        <div class="bg-presets-grid" id="chartBgSolidPresetsGrid"></div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="chartBgGradControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Gradient Stops</span>
+                          <button type="button" class="logo-mini-btn compact" onclick="generateChartBgFromBrand('gradient')" title="Generate a brand-tinted chart gradient">From Brand</button>
+                        </div>
+                        <div class="bg-dual-pickers">
+                          <div class="bg-picker-col">
+                            <span class="bg-picker-lbl">Start</span>
+                            <div class="bg-mini-color-row">
+                              <div class="bg-mini-well"><input type="color" id="chartBgGradPicker1" value="#10182B" aria-label="Chart gradient start" oninput="setChartBgColor(1, this.value)" /></div>
+                              <input type="text" id="chartBgGradHex1" class="bg-mini-hex" value="#10182B" maxlength="7" aria-label="Chart gradient start hex" onchange="setChartBgColor(1, this.value)" />
+                            </div>
+                          </div>
+                          <button type="button" class="bg-swap-btn" onclick="swapChartBgColors()" title="Swap chart gradient colors" aria-label="Swap chart gradient colors">
+                            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 5.5H13M13 5.5L10.5 3M13 5.5L10.5 8M13 10.5H3M3 10.5L5.5 8M3 10.5L5.5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </button>
+                          <div class="bg-picker-col">
+                            <span class="bg-picker-lbl">End</span>
+                            <div class="bg-mini-color-row">
+                              <div class="bg-mini-well"><input type="color" id="chartBgGradPicker2" value="#1D2742" aria-label="Chart gradient end" oninput="setChartBgColor(2, this.value)" /></div>
+                              <input type="text" id="chartBgGradHex2" class="bg-mini-hex" value="#1D2742" maxlength="7" aria-label="Chart gradient end hex" onchange="setChartBgColor(2, this.value)" />
+                            </div>
+                          </div>
+                        </div>
+                        <div class="grid-ctrl-row">
+                          <div class="grid-ctrl-head">
+                            <span class="grid-ctrl-label">Direction</span>
+                            <span class="grid-ctrl-val" id="chartBgAngleMeta">135° Diagonal</span>
+                          </div>
+                          <div class="bg-angle-group" id="chartBgAngleGroup" role="group" aria-label="Chart gradient direction">
+                            <button type="button" class="bg-angle-btn active" data-val="135" onclick="setChartBgAngle('135')">↘ 135°</button>
+                            <button type="button" class="bg-angle-btn" data-val="90" onclick="setChartBgAngle('90')">→ 90°</button>
+                            <button type="button" class="bg-angle-btn" data-val="180" onclick="setChartBgAngle('180')">↓ 180°</button>
+                            <button type="button" class="bg-angle-btn" data-val="45" onclick="setChartBgAngle('45')">↗ 45°</button>
+                            <button type="button" class="bg-angle-btn" data-val="radial" onclick="setChartBgAngle('radial')">◎ Rad</button>
+                          </div>
+                        </div>
+                        <div class="grid-ctrl-head u-mt-1">
+                          <span class="grid-ctrl-label">Card Gradients</span>
+                          <span class="grid-ctrl-val">8</span>
+                        </div>
+                        <div class="bg-presets-grid grad-grid" id="chartBgGradPresetsGrid"></div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="chartBgGlassControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Frosted Tint</span>
+                          <span class="grid-ctrl-val">Glass</span>
+                        </div>
+                        <div class="bg-actions-row">
+                          <button type="button" class="logo-mini-btn" onclick="applyChartGlassPreset('#0F172A', 62, 'Dark Frost')">Dark Frost</button>
+                          <button type="button" class="logo-mini-btn" onclick="applyChartGlassPreset('#FFFFFF', 74, 'Light Frost')">Light Frost</button>
+                          <button type="button" class="logo-mini-btn" onclick="generateChartBgFromBrand('glass')">Brand Frost</button>
+                        </div>
+                        <div class="bg-mini-color-row">
+                          <div class="bg-mini-well"><input type="color" id="chartBgGlassPicker" value="#0F172A" aria-label="Glass tint color" oninput="setChartBgColor(1, this.value)" /></div>
+                          <input type="text" id="chartBgGlassHex" class="bg-mini-hex" value="#0F172A" maxlength="7" aria-label="Glass tint hex" onchange="setChartBgColor(1, this.value)" />
+                        </div>
+                        <div class="grid-ctrl-row">
+                          <div class="grid-ctrl-head">
+                            <span class="grid-ctrl-label">Opacity</span>
+                            <span class="grid-ctrl-val" id="chartBgOpacityMeta">62%</span>
+                          </div>
+                          <div class="bg-range-row">
+                            <input type="range" id="chartBgOpacityRange" class="bg-range-input" min="20" max="95" step="1" value="62" aria-label="Chart panel opacity percentage" oninput="setChartBgOpacity(this.value)" />
+                            <span class="bg-range-val" id="chartBgOpacityVal">62%</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="chartBgFooter" style="display:none;">
+                        <div class="bg-actions-row">
+                          <button type="button" class="logo-mini-btn" onclick="copyChartBgCss()" title="Copy chart panel CSS / hex">Copy Style</button>
+                          <button type="button" class="logo-mini-btn compact" onclick="resetChartBg()" title="Restore template default chart panels">Reset Auto</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block" id="navBgSection">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Nav &amp; Filter Bar</span>
+                      <span class="sec-meta" id="navBgModeMeta">Default</span>
+                    </div>
+                    <div class="bg-studio-card" id="navBgStudioCard">
+                      <div class="bg-studio-sec">
+                        <div class="pill-group cols-4" id="navBgTypeGroup" role="group" aria-label="Navigation and filter bar background mode">
+                          <button type="button" class="pill-opt active" data-val="auto" onclick="setNavBgType('auto')">Auto</button>
+                          <button type="button" class="pill-opt" data-val="solid" onclick="setNavBgType('solid')">Solid</button>
+                          <button type="button" class="pill-opt" data-val="gradient" onclick="setNavBgType('gradient')">Grad</button>
+                          <button type="button" class="pill-opt" data-val="glass" onclick="setNavBgType('glass')">Glass</button>
+                        </div>
+                        <div class="chart-bg-stage" id="navBgStagePreview" style="height:46px;padding:7px 9px;">
+                          <div class="nav-bg-mini-bar" id="navBgMiniBar">
+                            <span class="nav-bg-mini-left">
+                              <span class="nav-bg-mini-logo" id="navBgMiniLogo" style="background:#0284C7;"></span>
+                              <span class="chart-bg-mini-title" id="navBgMiniTitle">Menu &amp; Filter · Auto</span>
+                            </span>
+                            <span class="nav-bg-mini-pills">
+                              <span class="nav-bg-mini-pill" id="navBgMiniTab">Nav</span>
+                              <span class="nav-bg-mini-pill" id="navBgMiniFilter">Filter</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="navBgSolidControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Solid Fill</span>
+                          <button type="button" class="logo-mini-btn compact" onclick="generateNavBgFromBrand('solid')" title="Generate a brand-matched navigation bar color">From Brand</button>
+                        </div>
+                        <div class="bg-mini-color-row">
+                          <div class="bg-mini-well"><input type="color" id="navBgSolidPicker" value="#0F172A" aria-label="Nav bar solid color" oninput="setNavBgColor(1, this.value)" /></div>
+                          <input type="text" id="navBgSolidHex" class="bg-mini-hex" value="#0F172A" maxlength="7" aria-label="Nav bar solid hex" onchange="setNavBgColor(1, this.value)" />
+                        </div>
+                        <div class="grid-ctrl-head u-mt-1">
+                          <span class="grid-ctrl-label">Presets</span>
+                          <span class="grid-ctrl-val">Dark &amp; Light</span>
+                        </div>
+                        <div class="bg-presets-grid" id="navBgSolidPresetsGrid"></div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="navBgGradControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Gradient Stops</span>
+                          <button type="button" class="logo-mini-btn compact" onclick="generateNavBgFromBrand('gradient')" title="Generate a brand gradient for the menu &amp; filter bar">From Brand</button>
+                        </div>
+                        <div class="bg-dual-pickers">
+                          <div class="bg-picker-col">
+                            <span class="bg-picker-lbl">Start</span>
+                            <div class="bg-mini-color-row">
+                              <div class="bg-mini-well"><input type="color" id="navBgGradPicker1" value="#0B1120" aria-label="Nav gradient start" oninput="setNavBgColor(1, this.value)" /></div>
+                              <input type="text" id="navBgGradHex1" class="bg-mini-hex" value="#0B1120" maxlength="7" aria-label="Nav gradient start hex" onchange="setNavBgColor(1, this.value)" />
+                            </div>
+                          </div>
+                          <button type="button" class="bg-swap-btn" onclick="swapNavBgColors()" title="Swap nav gradient colors" aria-label="Swap nav gradient colors">
+                            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 5.5H13M13 5.5L10.5 3M13 5.5L10.5 8M13 10.5H3M3 10.5L5.5 8M3 10.5L5.5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </button>
+                          <div class="bg-picker-col">
+                            <span class="bg-picker-lbl">End</span>
+                            <div class="bg-mini-color-row">
+                              <div class="bg-mini-well"><input type="color" id="navBgGradPicker2" value="#1E1B4B" aria-label="Nav gradient end" oninput="setNavBgColor(2, this.value)" /></div>
+                              <input type="text" id="navBgGradHex2" class="bg-mini-hex" value="#1E1B4B" maxlength="7" aria-label="Nav gradient end hex" onchange="setNavBgColor(2, this.value)" />
+                            </div>
+                          </div>
+                        </div>
+                        <div class="grid-ctrl-row">
+                          <div class="grid-ctrl-head">
+                            <span class="grid-ctrl-label">Direction</span>
+                            <span class="grid-ctrl-val" id="navBgAngleMeta">135° Diagonal</span>
+                          </div>
+                          <div class="bg-angle-group" id="navBgAngleGroup" role="group" aria-label="Nav gradient direction">
+                            <button type="button" class="bg-angle-btn active" data-val="135" onclick="setNavBgAngle('135')">↘ 135°</button>
+                            <button type="button" class="bg-angle-btn" data-val="90" onclick="setNavBgAngle('90')">→ 90°</button>
+                            <button type="button" class="bg-angle-btn" data-val="180" onclick="setNavBgAngle('180')">↓ 180°</button>
+                            <button type="button" class="bg-angle-btn" data-val="45" onclick="setNavBgAngle('45')">↗ 45°</button>
+                            <button type="button" class="bg-angle-btn" data-val="radial" onclick="setNavBgAngle('radial')">◎ Rad</button>
+                          </div>
+                        </div>
+                        <div class="grid-ctrl-head u-mt-1">
+                          <span class="grid-ctrl-label">Nav Gradients</span>
+                          <span class="grid-ctrl-val">8</span>
+                        </div>
+                        <div class="bg-presets-grid grad-grid" id="navBgGradPresetsGrid"></div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="navBgGlassControls" style="display:none;">
+                        <div class="grid-ctrl-head">
+                          <span class="grid-ctrl-label">Frosted Tint</span>
+                          <span class="grid-ctrl-val">Glass</span>
+                        </div>
+                        <div class="bg-actions-row">
+                          <button type="button" class="logo-mini-btn" onclick="applyNavGlassPreset('#0F172A', 72, 'Dark Frost')">Dark Frost</button>
+                          <button type="button" class="logo-mini-btn" onclick="applyNavGlassPreset('#FFFFFF', 78, 'Light Frost')">Light Frost</button>
+                          <button type="button" class="logo-mini-btn" onclick="generateNavBgFromBrand('glass')">Brand Frost</button>
+                        </div>
+                        <div class="bg-mini-color-row">
+                          <div class="bg-mini-well"><input type="color" id="navBgGlassPicker" value="#0F172A" aria-label="Nav glass tint color" oninput="setNavBgColor(1, this.value)" /></div>
+                          <input type="text" id="navBgGlassHex" class="bg-mini-hex" value="#0F172A" maxlength="7" aria-label="Nav glass tint hex" onchange="setNavBgColor(1, this.value)" />
+                        </div>
+                        <div class="grid-ctrl-row">
+                          <div class="grid-ctrl-head">
+                            <span class="grid-ctrl-label">Opacity</span>
+                            <span class="grid-ctrl-val" id="navBgOpacityMeta">72%</span>
+                          </div>
+                          <div class="bg-range-row">
+                            <input type="range" id="navBgOpacityRange" class="bg-range-input" min="25" max="95" step="1" value="72" aria-label="Nav bar opacity percentage" oninput="setNavBgOpacity(this.value)" />
+                            <span class="bg-range-val" id="navBgOpacityVal">72%</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="bg-studio-sec" id="navBgFooter" style="display:none;">
+                        <div class="bg-actions-row">
+                          <button type="button" class="logo-mini-btn" onclick="copyNavBgCss()" title="Copy menu/filter bar CSS or hex">Copy Style</button>
+                          <button type="button" class="logo-mini-btn compact" onclick="resetNavBg()" title="Restore template default nav &amp; filter bar">Reset Auto</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <!-- GROUP 3 (COLLAPSED BY DEFAULT): STYLE & FINISH -->
+              <details class="brand-accordion" id="brandGrpStyle">
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">Style &amp; Finish</span>
+                  <span class="brand-acc-right">
+                    <span class="brand-acc-meta" id="brandSumStyle">Analogous · Balanced</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body">
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead" title="Harmony palette synced across Canvas, KPI Cards, and Power BI Theme JSON">
+                      <span class="brand-subhead-title">Color Harmony</span>
+                    </div>
+                    <div class="pill-group" id="harmonyGroup">
+                      <button type="button" class="pill-opt active" data-val="analogous" onclick="setHarmony('analogous')">Analogous</button>
+                      <button type="button" class="pill-opt" data-val="monochrome" onclick="setHarmony('monochrome')">Monochrome</button>
+                      <button type="button" class="pill-opt" data-val="split" onclick="setHarmony('split')">Split Tone</button>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Corner Radius</span>
+                    </div>
+                    <div class="pill-group" id="radiusGroup">
+                      <button type="button" class="pill-opt" data-val="sharp" onclick="setRadius('sharp')">Sharp</button>
+                      <button type="button" class="pill-opt active" data-val="balanced" onclick="setRadius('balanced')">Balanced</button>
+                      <button type="button" class="pill-opt" data-val="soft" onclick="setRadius('soft')">Soft</button>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Ambient Wash</span>
+                    </div>
+                    <div class="pill-group" id="washGroup">
+                      <button type="button" class="pill-opt" data-val="quiet" onclick="setWash('quiet')">Quiet</button>
+                      <button type="button" class="pill-opt active" data-val="balanced" onclick="setWash('balanced')">Balanced</button>
+                      <button type="button" class="pill-opt" data-val="rich" onclick="setWash('rich')">Rich</button>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Card Accent</span>
+                    </div>
+                    <div class="pill-group cols-4" id="cardFinishGroup" role="group" aria-label="Card accent finish">
+                      <button type="button" class="pill-opt active" data-val="clean" onclick="setCardFinish('clean')">Clean</button>
+                      <button type="button" class="pill-opt" data-val="top-bar" onclick="setCardFinish('top-bar')">Top</button>
+                      <button type="button" class="pill-opt" data-val="left-bar" onclick="setCardFinish('left-bar')">Left</button>
+                      <button type="button" class="pill-opt" data-val="bordered" onclick="setCardFinish('bordered')">Border</button>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Card Shadow</span>
+                    </div>
+                    <div class="pill-group" id="cardShadowGroup" role="group" aria-label="Card elevation shadow">
+                      <button type="button" class="pill-opt" data-val="flat" onclick="setCardShadow('flat')">Flat</button>
+                      <button type="button" class="pill-opt active" data-val="soft" onclick="setCardShadow('soft')">Soft</button>
+                      <button type="button" class="pill-opt" data-val="elevated" onclick="setCardShadow('elevated')">Elevated</button>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Grid Spacing</span>
+                    </div>
+                    <div class="pill-group" id="gridGapGroup" role="group" aria-label="Canvas grid spacing">
+                      <button type="button" class="pill-opt" data-val="compact" onclick="setGridGap('compact')">Compact</button>
+                      <button type="button" class="pill-opt active" data-val="normal" onclick="setGridGap('normal')">Normal</button>
+                      <button type="button" class="pill-opt" data-val="airy" onclick="setGridGap('airy')">Airy</button>
+                    </div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Canvas Font</span>
+                    </div>
+                    <select id="canvasFontSel" class="select-input" aria-label="Canvas SVG typography" onchange="setCanvasFont(this.value)">
+                      <option value="Segoe UI" selected>Segoe UI (Power BI Default)</option>
+                      <option value="DIN">DIN (Executive Numbers)</option>
+                      <option value="Inter">Inter (Modern SaaS)</option>
+                      <option value="Plus Jakarta Sans">Plus Jakarta Sans (Geometric)</option>
+                      <option value="Georgia">Georgia (Editorial Serif)</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+
+              <!-- GROUP 4 (COLLAPSED BY DEFAULT): PALETTE TOKENS & CONTRAST -->
+              <details class="brand-accordion" id="brandGrpTokens">
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">Palette Tokens &amp; Contrast</span>
+                  <span class="brand-acc-right">
+                    <span class="contrast-badge pass" id="brandSumWcag">AAA</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body">
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">Derived Tokens</span>
+                      <span class="sec-meta">Click to copy</span>
+                    </div>
+                    <div class="palette-strip" id="paletteStrip"></div>
+                  </div>
+
+                  <div class="brand-sub-block">
+                    <div class="brand-subhead">
+                      <span class="brand-subhead-title">WCAG Auto-Contrast</span>
+                      <span class="sec-meta">2.1 AA/AAA</span>
+                    </div>
+                    <div class="contrast-card" id="contrastCard"></div>
+                  </div>
+                </div>
+              </details>
+
+            </div>
+
+            <!-- TAB 3: LIVE KPI SLOTS & REPORT COPY -->
+            <div class="tab-pane" id="paneSlots">
+              <div>
+                <div class="sec-head">
+                  <span class="sec-label">Report Masthead Copy</span>
+                  <div class="u-flex u-gap-1">
+                    <button type="button" class="btn-ghost u-btn-micro" onclick="jumpToCompanyLogoUpload()">Logo SVG</button>
+                    <button type="button" class="btn-ghost u-btn-micro" onclick="resetCopy()">Reset</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <div class="field">
+                    <label for="inputBrand">Client / Brand Name</label>
+                    <input id="inputBrand" class="text-input" type="text" placeholder="ACME CORP" maxlength="36" />
+                  </div>
+                  <div class="field">
+                    <label for="inputTitle">Report Title</label>
+                    <input id="inputTitle" class="text-input" type="text" placeholder="Executive Glass Overview" maxlength="54" />
+                  </div>
+                  <div class="field">
+                    <label for="inputPeriod">Period / Scope</label>
+                    <input id="inputPeriod" class="text-input" type="text" placeholder="FY 2026 • Global Operations" maxlength="44" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="sec-head">
+                  <span class="sec-label">Canvas KPI Slots</span>
+                  <button type="button" class="btn-ghost u-btn-micro" onclick="resetKpiSlots()">Reset</button>
+                </div>
+                <div class="slot-list" id="kpiSlotEditor"></div>
+              </div>
+
+              <div>
+                <div class="sec-head">
+                  <span class="sec-label">Canvas Chart Panels</span>
+                  <button type="button" class="btn-ghost u-btn-micro" onclick="resetChartSlots()">Reset</button>
+                </div>
+                <div class="slot-list" id="chartSlotEditor"></div>
+              </div>
+
+              <details class="brand-accordion" id="slotsNavAccordion">
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">Nav Tabs &amp; Slicers</span>
+                  <span class="brand-acc-right">
+                    <span class="brand-acc-meta" id="navSlicerMeta">Default</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body">
+                  <div class="field-group">
+                    <div class="field">
+                      <label for="inputNavTabs">Header Tabs (comma-separated)</label>
+                      <input id="inputNavTabs" class="text-input" type="text" placeholder="Overview, Trends, Details" maxlength="80" oninput="setCustomNavTabs(this.value)" />
+                    </div>
+                    <div class="field">
+                      <label for="inputSlicerLabels">Slicer Labels (comma-separated)</label>
+                      <input id="inputSlicerLabels" class="text-input" type="text" placeholder="Date Range, Region, Segment, Channel" maxlength="96" oninput="setCustomSlicers(this.value)" />
+                    </div>
+                    <button type="button" class="btn btn-sm" onclick="resetNavAndSlicers()">Reset Tabs &amp; Slicers</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastMsg">Ready</span>
+  </div>
+
+  <div class="modal-backdrop" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle" onclick="handleShortcutsBackdropClick(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title" id="shortcutsModalTitle">Keyboard Shortcuts</span>
+        <button type="button" class="btn btn-sm" id="shortcutsCloseBtn" onclick="closeShortcutsModal()" aria-label="Close keyboard shortcuts dialog">Esc</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="sec-label u-mb-2">Global &amp; Workspaces</div>
+          <div class="shortcut-grid">
+            <div class="shortcut-row"><span>Bright / Dark Website</span><span class="kbd">T</span></div>
+            <div class="shortcut-row"><span>Calm Focus Mode</span><span class="kbd">F</span></div>
+            <div class="shortcut-row"><span>Switch 5 Workspaces</span><span class="kbd">Alt+1..5</span></div>
+            <div class="shortcut-row"><span>Toggle Shortcuts</span><span class="kbd">?</span></div>
+            <div class="shortcut-row"><span>Close Drawers / Modal</span><span class="kbd">Esc</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label u-mb-2">BI Design (Canvas)</div>
+          <div class="shortcut-grid">
+            <div class="shortcut-row"><span>Switch Layouts 1–10</span><span class="kbd">1..9, 0</span></div>
+            <div class="shortcut-row"><span>SVG Preview Light / Dark</span><span class="kbd">L / D</span></div>
+            <div class="shortcut-row"><span>Sample Data Overlay</span><span class="kbd">S</span></div>
+            <div class="shortcut-row"><span>Drop-Zone Guides</span><span class="kbd">Z</span></div>
+            <div class="shortcut-row"><span>Canvas Titles Toggle</span><span class="kbd">B</span></div>
+            <div class="shortcut-row"><span>Split Light/Dark Compare</span><span class="kbd">C</span></div>
+            <div class="shortcut-row"><span>Freeform Drag / Resize Grid</span><span class="kbd">E</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="js/core/color-engine.js"></script>
+<script src="js/design/kpi-icons.js"></script>
+<script src="js/design/kpi-cards.js"></script>
+<script src="js/design/sample-visuals.js"></script>
+<script src="js/design/canvas-templates.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/render.js"></script>
+<script src="js/design/interactions-export.js"></script>
+<script src="js/dax/dax-workbench.js"></script>
+<script src="js/shared/erd-engine.js"></script>
+<script src="js/dax/format-codes.js"></script>
+<script src="js/guide/guide.js"></script>
+<script src="js/sql/medallion-handbook.js"></script>
+<script src="js/sql/sql-workbench.js"></script>
+<script src="js/app/listeners.js"></script>
+<script src="js/pq/power-query.js"></script>
+<script src="js/app/domains-boot.js"></script>
+</body>
+</html>
