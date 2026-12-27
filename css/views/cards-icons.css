@@ -18,6 +18,11 @@
     .card-live-bar { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 }
 
+  .compact-filter-bar .select-input { width: auto; min-width: 0; }
+  .compact-filter-bar .u-w-162 { width: 172px; }
+  .compact-filter-bar .u-w-94 { width: 110px; }
+  .compact-filter-bar .u-w-130 { width: 140px; }
+
   .kpi-cards-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px;
   }

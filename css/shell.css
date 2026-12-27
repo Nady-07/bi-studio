@@ -511,8 +511,17 @@
     transition: background 140ms var(--ease), color 140ms var(--ease);
   }
   @media (max-width: 1120px) {
+    .header-left { flex: 1 1 auto; min-width: 96px; }
+    .crumb-root { font-size: var(--fs-lg); }
     .crumb-sep { display: none; }
     .crumb-sub { display: none; }
+    .hdr-domain-select { max-width: 118px; }
+    .header-right .btn { padding: 0 10px; }
+    html[data-ui-theme="light"] #topDownloadBtn,
+    html[data-ui-theme="dark"] #topDownloadBtn { padding: 0 13px; }
+    #hdrInspectorBtn span { display: none; }
+    #hdrFocusLabel { display: none; }
+    #hdrFocusBtn { padding: 0 10px; }
 }
   @media (max-width: 960px) {
     .hdr-domain-select { max-width: 132px; font-size: var(--fs-xs); }

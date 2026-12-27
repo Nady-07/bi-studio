@@ -1020,6 +1020,16 @@
     tab-size: 16;
     line-height: 1.55;
   }
+  .paste-card .code-card-title {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .paste-card .code-card-title > span:nth-child(2) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .stat-chip {
     border-radius: var(--radius-pill);
     font-family: var(--font-ui);
