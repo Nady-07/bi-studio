@@ -164,7 +164,7 @@ function render(opts = {}) {
   root.setProperty('--split', `${state.splitPct}%`);
 
   const specPill = document.getElementById('topSpecPill');
-  if (specPill) specPill.textContent = 'BI CHEAT SHEET';
+  if (specPill) specPill.textContent = 'Mohamed Al Nady';
   const themeLbl = document.getElementById('hdrThemeLabel');
   if (themeLbl) themeLbl.textContent = isLightUi ? 'Night' : 'Light';
   const themeIcon = document.getElementById('hdrThemeIcon');
@@ -202,7 +202,7 @@ function render(opts = {}) {
   };
   const hrRoot = document.getElementById('headerRootTitle');
   const hrSub = document.getElementById('headerSubTitle');
-  if (hrRoot) hrRoot.textContent = rootMap[state.view] || 'BI Cheat Sheet';
+  if (hrRoot) hrRoot.textContent = rootMap[state.view] || 'BI Studio';
   if (hrSub) hrSub.textContent = subMap[state.view] || '';
 
   // Sync single top-bar Domain selector
