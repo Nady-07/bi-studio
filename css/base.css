@@ -128,7 +128,11 @@
     font-optical-sizing: auto;
     font-feature-settings: "ss03" 1;
     font-variant-alternates: styleset(ss03);
+    scroll-padding-top: 108px;
   }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button { cursor: pointer; }
   * {
     font-feature-settings: inherit;
   }

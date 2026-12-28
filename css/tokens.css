@@ -203,17 +203,17 @@ html[data-ui-theme="dark"] {
   --text-on-active: var(--sh-canvas-night);
   --backdrop-bg: rgba(0, 0, 0, 0.72);
 
-  /* Borders & Tints */
+  /* Borders & Tints — crisp slate-teal separation on dark */
   --tint-1: var(--sh-canvas-night-elevated);
   --tint-2: var(--sh-surface-elevated-dark);
-  --border-subtle: var(--sh-hairline-dark);
-  --border-default: var(--sh-hairline-dark);
+  --border-subtle: #1e2c31;
+  --border-default: #293c43;
   --border-strong: var(--sh-on-dark);
 
-  /* Text */
+  /* Text (WCAG 2.2 AA >= 4.5:1 verified on #000000 and #0a0a0a) */
   --text-primary: var(--sh-on-dark);
-  --text-secondary: var(--sh-shade-40);
-  --text-muted: var(--sh-link-cool-1);
+  --text-secondary: #b8bcc8;
+  --text-muted: #98a9ad;
 
   /* Chrome Accent & Focus */
   --accent: var(--sh-on-dark);

@@ -67,7 +67,7 @@
     font-size: var(--fs-sm);
     color: var(--sem-warn);
     background: var(--sem-warn-bg);
-    border-left: 2px solid #F59E0B;
+    border-left: 2px solid var(--sem-warn);
     padding: 6px 8px;
     line-height: 1.4;
   }
@@ -177,6 +177,19 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+  }
+  .guide-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .guide-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
   }
   .guide-card {
     display: flex;
@@ -631,4 +644,5 @@
     .guide-details-body { grid-template-columns: 1fr; }
     .guide-top-bar { padding: 18px 16px; }
     .guide-card { padding: 18px 16px; }
-    .guide-blueprint { padding: 18px 16px; } }
+    .guide-blueprint { padding: 18px 16px; }
+    .guide-cmd-tip { display: none; } }

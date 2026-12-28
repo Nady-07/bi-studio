@@ -224,6 +224,16 @@ function renderGuideWorkbench() {
   const dom = getActiveBusinessDomain();
   if (sub === 'checklist') {
     const stats = getGuideStats();
+    const filter = state.guideFilter || 'all';
+    const phases = GUIDE_PHASES.filter(ph => {
+      const pDone = ph.checks.filter(c => state.guideChecks && state.guideChecks[c.id]).length;
+      const isDone = pDone === ph.checks.length;
+      if (filter === 'todo') return !isDone;
+      if (filter === 'done') return isDone;
+      return true;
+    });
+    const remainingCount = GUIDE_PHASES.length - stats.donePhases;
+
     host.innerHTML = `
       <div class="guide-top-bar">
         <div class="guide-top-left">
@@ -239,8 +249,17 @@ function renderGuideWorkbench() {
         </div>
       </div>
 
+      <div class="guide-filter-row" role="group" aria-label="Filter checklist phases">
+        <div class="guide-filter-pills">
+          <button type="button" class="cat-pill ${filter === 'all' ? 'active' : ''}" onclick="setGuideFilter('all')">All Phases (${GUIDE_PHASES.length})</button>
+          <button type="button" class="cat-pill ${filter === 'todo' ? 'active' : ''}" onclick="setGuideFilter('todo')">Remaining (${remainingCount})</button>
+          <button type="button" class="cat-pill ${filter === 'done' ? 'active' : ''}" onclick="setGuideFilter('done')">Completed (${stats.donePhases})</button>
+        </div>
+        <span class="sec-meta guide-cmd-tip">Tip: press <span class="kbd">Ctrl K</span> to jump to any tool</span>
+      </div>
+
       <div class="guide-grid">
-        ${GUIDE_PHASES.map(ph => {
+        ${phases.length ? phases.map(ph => {
           const pDone = ph.checks.filter(c => state.guideChecks && state.guideChecks[c.id]).length;
           const isDone = pDone === ph.checks.length;
           return `
@@ -273,7 +292,12 @@ function renderGuideWorkbench() {
                 <button type="button" class="btn btn-sm btn-accent-soft" onclick="${ph.jumpAction}">${escXml(ph.jumpLabel)}</button>
               </div>
             </article>`;
-        }).join('')}
+        }).join('') : `
+          <div class="v1-empty-state">
+            <div class="v1-empty-title">${filter === 'todo' ? 'All 8 workflow phases completed' : 'No completed phases yet'}</div>
+            <div class="v1-empty-sub">${filter === 'todo' ? 'Your checklist is at 100% — open BI Design or run a final SQL/DAX validation.' : 'Check off steps inside any phase card to track progress here.'}</div>
+            <button type="button" class="btn btn-sm" onclick="setGuideFilter('all')">Show All Phases</button>
+          </div>`}
       </div>
     `;
     return;

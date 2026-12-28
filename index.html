@@ -29,52 +29,63 @@
     <aside class="app-rail" id="appRail" aria-label="Workspace navigation">
       <div class="rail-brand">
         <div class="studio-mark" aria-hidden="true">MN</div>
-        <div>
+        <div class="rail-brand-meta">
           <div class="rail-brand-title">BI Studio</div>
           <div class="rail-brand-sub" id="topSpecPill">Mohamed Al Nady</div>
         </div>
+        <button type="button" class="rail-collapse-btn" id="railCollapseBtn" onclick="toggleRailCollapse()" aria-label="Collapse sidebar" aria-pressed="false" title="Collapse / expand sidebar ([)">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
 
       <nav class="rail-nav" aria-label="Primary workspaces">
         <div class="nav-group">
           <div class="nav-group-label">Workflow</div>
-          <button type="button" class="nav-item active" id="viewGuideBtn" aria-current="page" onclick="setView('guide')">
+          <button type="button" class="nav-item active" id="viewGuideBtn" aria-current="page" onclick="setView('guide')" title="Guide &amp; KPIs (Alt+1)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 2.5H10.5L13 5V13.5H3V2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 7.5H10.5M5.5 10.2H9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
-            <span>Guide &amp; KPIs</span>
+            <span class="nav-label">Guide &amp; KPIs</span>
             <span class="nav-badge" id="guideTopCount">0/8</span>
           </button>
-          <button type="button" class="nav-item" id="viewSqlBtn" onclick="setView('sql')">
+          <button type="button" class="nav-item" id="viewSqlBtn" onclick="setView('sql')" title="SQL Checks (Alt+2)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 5.5L8 2.5L13.5 5.5L8 8.5L2.5 5.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M2.5 8.5L8 11.5L13.5 8.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11.2L8 14.2L13.5 11.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>SQL Checks</span>
+            <span class="nav-label">SQL Checks</span>
             <span class="nav-badge" id="sqlTopCount">0/21</span>
           </button>
-          <button type="button" class="nav-item" id="viewPqBtn" onclick="setView('pq')">
+          <button type="button" class="nav-item" id="viewPqBtn" onclick="setView('pq')" title="Power Query (Alt+3)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5L9.5 8.2V12.5L6.5 13.8V8.2L2.5 3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
-            <span>Power Query</span>
+            <span class="nav-label">Power Query</span>
             <span class="nav-badge" id="pqTopCount">0/6</span>
           </button>
-          <button type="button" class="nav-item" id="viewDaxBtn" onclick="setView('dax')">
+          <button type="button" class="nav-item" id="viewDaxBtn" onclick="setView('dax')" title="DAX &amp; Model (Alt+4)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="9" width="2.6" height="4.5" stroke="currentColor" stroke-width="1.4"/><rect x="6.7" y="6" width="2.6" height="7.5" stroke="currentColor" stroke-width="1.4"/><rect x="10.9" y="2.5" width="2.6" height="11" stroke="currentColor" stroke-width="1.4"/></svg>
-            <span>DAX &amp; Model</span>
+            <span class="nav-label">DAX &amp; Model</span>
             <span class="nav-badge" id="daxTopBadge">INFO</span>
           </button>
-          <button type="button" class="nav-item" id="viewDesignBtn" onclick="enterDesignView()">
+          <button type="button" class="nav-item" id="viewDesignBtn" onclick="enterDesignView()" title="BI Design (Alt+5)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35"/><path d="M2 6.5H14M6.5 6.5V13" stroke="currentColor" stroke-width="1.25"/></svg>
-            <span>BI Design</span>
+            <span class="nav-label">BI Design</span>
             <span class="nav-badge">16:9</span>
           </button>
         </div>
       </nav>
 
+      <div class="rail-progress-card" id="railProgressCard">
+        <div class="rail-prog-head">
+          <span>Overall Progress</span>
+          <strong id="railOverallPct">0%</strong>
+        </div>
+        <div class="rail-prog-track" aria-hidden="true"><div class="rail-prog-fill" id="railOverallFill" style="width:0%;"></div></div>
+      </div>
+
       <div class="rail-footer">
         <div class="rail-utility" role="group" aria-label="Preferences">
           <button type="button" class="rail-util-btn" id="hdrThemeBtn" onclick="toggleUiTheme()" aria-pressed="false" title="Switch light / dark theme (T)">
             <span id="hdrThemeIcon" class="u-inline-icon" aria-hidden="true"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M12.8 9.9A5.2 5.2 0 0 1 6.1 3.2 5.4 5.4 0 1 0 12.8 9.9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-            <span id="hdrThemeLabel">Night</span>
+            <span class="rail-util-label" id="hdrThemeLabel">Night</span>
           </button>
           <button type="button" class="rail-util-btn" onclick="toggleShortcutsModal()" title="Keyboard shortcuts (?)">
             <span class="kbd">?</span>
-            <span>Shortcuts</span>
+            <span class="rail-util-label">Shortcuts</span>
           </button>
         </div>
       </div>
@@ -96,6 +107,12 @@
         </div>
 
         <div class="header-right">
+          <button type="button" class="cmd-trigger-btn" id="cmdSearchTrigger" onclick="openCommandPalette()" aria-label="Open Command Palette" title="Quick jump to any workspace, layout, or export (Ctrl+K)">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 10.8L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="cmd-trigger-txt">Jump...</span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+
           <div class="hdr-domain-wrap" title="Switch business domain — syncs Guide KPIs, SQL, Power Query, DAX &amp; Canvas">
             <span class="hdr-domain-dot" aria-hidden="true"></span>
             <select id="globalDomainSelect" class="hdr-domain-select" aria-label="Select business domain" onchange="setBusinessDomain(this.value)">
@@ -131,6 +148,7 @@
               <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="3.5" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1.2" fill="currentColor"/></svg>
             </button>
             <div class="more-menu" id="moreMenu" role="menu" aria-labelledby="moreMenuBtn">
+              <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();openCommandPalette()"><span>Command Palette</span><span class="kbd">Ctrl K</span></button>
               <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();toggleShortcutsModal()"><span>Keyboard Shortcuts</span><span class="kbd">?</span></button>
               <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();toggleUiTheme()"><span>Switch theme</span><span class="kbd">T</span></button>
               <button type="button" class="more-menu-item" role="menuitem" onclick="closeMoreMenu();toggleFocusMode()"><span>Focus mode</span><span class="kbd">F</span></button>
@@ -231,14 +249,14 @@
             <div class="canvas-stage-bar" id="canvasStageBar" role="toolbar" aria-label="Canvas quick controls">
               <div class="csb-group">
                 <div class="csb-stepper">
-                  <button type="button" class="csb-step-btn" onclick="stepCanvasTemplate(-1)" title="Previous dashboard layout">
+                  <button type="button" class="csb-step-btn" onclick="stepCanvasTemplate(-1)" aria-label="Previous dashboard layout" title="Previous dashboard layout">
                     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
                   <button type="button" class="csb-tpl-btn" onclick="openInspectorTab('layouts')" title="Open 12 Layouts &amp; Grid Builder">
                     <span class="csb-tpl-idx" id="csbTplIdx">01/12</span>
                     <span id="csbTplName">Frosted Glassmorphism</span>
                   </button>
-                  <button type="button" class="csb-step-btn" onclick="stepCanvasTemplate(1)" title="Next dashboard layout">
+                  <button type="button" class="csb-step-btn" onclick="stepCanvasTemplate(1)" aria-label="Next dashboard layout" title="Next dashboard layout">
                     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
                 </div>
@@ -358,7 +376,7 @@
                 </div>
                 <div class="field narrow">
                   <label for="cardPctIn">Attain %</label>
-                  <input id="cardPctIn" class="text-input" type="number" min="0" max="150" value="106" />
+                  <input id="cardPctIn" class="text-input" type="number" inputmode="numeric" min="0" max="150" value="106" />
                 </div>
                 <div class="field">
                   <label for="cardIconSel">KPI Icon</label>
@@ -383,7 +401,7 @@
               <div class="filter-group">
                 <div class="search-wrap">
                   <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 10.8L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                  <input id="iconSearch" class="search-input" type="text" placeholder="Search 36 icons (churn, margin, sla)..." />
+                  <input id="iconSearch" class="search-input" type="search" aria-label="Search 36 executive KPI icons" placeholder="Search 36 icons (churn, margin, sla)..." />
                 </div>
                 <div class="cat-pills" id="iconCatPills"></div>
               </div>
@@ -460,7 +478,7 @@
                         <span class="sec-meta u-ml-auto" id="pasteColsCount">0 cols</span>
                         <button type="button" class="task-mini-btn" onclick="clearPasteBox('cols')">Clear</button>
                       </div>
-                      <textarea id="pasteCols" class="paste-area" placeholder="Paste Tab 1 output (Ctrl+C -> Ctrl+V)..."></textarea>
+                      <textarea id="pasteCols" class="paste-area" aria-label="Paste Tab 1 Tables and Columns output" placeholder="Paste Tab 1 output (Ctrl+C -> Ctrl+V)..."></textarea>
                     </div>
 
                     <div class="paste-card">
@@ -470,7 +488,7 @@
                         <span class="sec-meta u-ml-auto" id="pasteRelsCount">0 rels</span>
                         <button type="button" class="task-mini-btn" onclick="clearPasteBox('rels')">Clear</button>
                       </div>
-                      <textarea id="pasteRels" class="paste-area" placeholder="Paste Tab 2 relationships (TSV / CSV)..."></textarea>
+                      <textarea id="pasteRels" class="paste-area" aria-label="Paste Tab 2 Relationships output" placeholder="Paste Tab 2 relationships (TSV / CSV)..."></textarea>
                     </div>
 
                     <div class="paste-card">
@@ -480,7 +498,7 @@
                         <span class="sec-meta u-ml-auto" id="pasteMeasCount">0 measures</span>
                         <button type="button" class="task-mini-btn" onclick="clearPasteBox('meas')">Clear</button>
                       </div>
-                      <textarea id="pasteMeas" class="paste-area" placeholder="Paste Tab 3 measures to avoid duplicates..."></textarea>
+                      <textarea id="pasteMeas" class="paste-area" aria-label="Paste Tab 3 Existing Measures output" placeholder="Paste Tab 3 measures to avoid duplicates..."></textarea>
                     </div>
 
                     <div class="schema-pill-strip" id="parsedSchemaPreview"></div>
@@ -546,7 +564,7 @@
                       </div>
                     </div>
                     <div class="u-p-3">
-                      <textarea id="assembledPrompt" class="prompt-area" readonly></textarea>
+                      <textarea id="assembledPrompt" class="prompt-area" aria-label="Assembled DAX AI Prompt" readonly></textarea>
                     </div>
                   </div>
                 </div>
@@ -656,7 +674,7 @@
                 <div class="fmt-sandbox">
                   <div class="field">
                     <label for="fmtSampleNumIn">Test Number (Positive / Negative / 0)</label>
-                    <input id="fmtSampleNumIn" class="text-input pb-cell-mono" type="text" value="1482450.75" oninput="updateFmtSample('num', this.value)" />
+                    <input id="fmtSampleNumIn" class="text-input pb-cell-mono" type="text" inputmode="decimal" value="1482450.75" oninput="updateFmtSample('num', this.value)" />
                   </div>
                   <div class="field">
                     <label for="fmtSampleDateIn">Test Date &amp; Time</label>
@@ -750,7 +768,7 @@
                           <span class="sec-meta u-ml-auto" id="sqlPasteColsCount">0 cols</span>
                           <button type="button" class="task-mini-btn" onclick="clearSqlPasteBox('cols')">Clear</button>
                         </div>
-                        <textarea id="sqlPasteCols" class="paste-area" spellcheck="false" placeholder="Paste Tab 1 SSMS output (Ctrl+Shift+C -> Ctrl+V)..."></textarea>
+                        <textarea id="sqlPasteCols" class="paste-area" aria-label="Paste Tab 1 SQL Server Tables and Columns output" spellcheck="false" placeholder="Paste Tab 1 SSMS output (Ctrl+Shift+C -> Ctrl+V)..."></textarea>
                       </div>
 
                       <div class="paste-card">
@@ -760,7 +778,7 @@
                           <span class="sec-meta u-ml-auto" id="sqlPasteRelsCount">0 FKs</span>
                           <button type="button" class="task-mini-btn" onclick="clearSqlPasteBox('rels')">Clear</button>
                         </div>
-                        <textarea id="sqlPasteRels" class="paste-area" spellcheck="false" placeholder="Paste Tab 2 foreign keys output (TSV / CSV)..."></textarea>
+                        <textarea id="sqlPasteRels" class="paste-area" aria-label="Paste Tab 2 SQL Server Foreign Keys output" spellcheck="false" placeholder="Paste Tab 2 foreign keys output (TSV / CSV)..."></textarea>
                       </div>
 
                       <div class="paste-card">
@@ -770,7 +788,7 @@
                           <span class="sec-meta u-ml-auto" id="sqlPasteMetaCount">0 objects</span>
                           <button type="button" class="task-mini-btn" onclick="clearSqlPasteBox('meta')">Clear</button>
                         </div>
-                        <textarea id="sqlPasteMeta" class="paste-area" spellcheck="false" placeholder="Paste Tab 3 row counts &amp; views (optional)..."></textarea>
+                        <textarea id="sqlPasteMeta" class="paste-area" aria-label="Paste Tab 3 SQL Server Row Counts and Views output" spellcheck="false" placeholder="Paste Tab 3 row counts &amp; views (optional)..."></textarea>
                       </div>
 
                       <div class="schema-pill-strip" id="sqlParsedSchemaPreview"></div>
@@ -836,7 +854,7 @@
                         </div>
                       </div>
                       <div class="u-p-3">
-                        <textarea id="sqlAssembledPrompt" class="prompt-area" readonly></textarea>
+                        <textarea id="sqlAssembledPrompt" class="prompt-area" aria-label="Assembled SQL Server AI Prompt" readonly></textarea>
                       </div>
                     </div>
                   </div>
@@ -1159,7 +1177,7 @@
                         <input type="color" id="colorPicker" value="#0284C7" aria-label="Brand color picker" />
                       </div>
                       <input type="text" id="hexInput" class="hex-field" value="#0284C7" maxlength="7" aria-label="Hex color code" />
-                      <button type="button" class="icon-btn" onclick="copyHex()" title="Copy hex color">
+                      <button type="button" class="icon-btn" onclick="copyHex()" aria-label="Copy hex color" title="Copy hex color">
                         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4V9A1.5 1.5 0 0 0 4 10.5H5.5" stroke="currentColor" stroke-width="1.4"/></svg>
                       </button>
                     </div>
@@ -1291,7 +1309,7 @@
                             <span class="switch-sub">5% emblem behind visuals</span>
                           </span>
                           <span class="switch-control">
-                            <input type="checkbox" id="toggleLogoWatermark" />
+                            <input type="checkbox" id="toggleLogoWatermark" aria-label="Toggle subtle logo watermark on canvas" />
                             <span class="switch-track"></span>
                           </span>
                         </label>
@@ -1410,7 +1428,7 @@
                             <span class="switch-title">Brand Ambient Sheen</span>
                           </span>
                           <span class="switch-control">
-                            <input type="checkbox" id="toggleBgAmbient" checked onchange="setBgKeepAmbient(this.checked)" />
+                            <input type="checkbox" id="toggleBgAmbient" aria-label="Toggle ambient gradient glow on canvas background" checked onchange="setBgKeepAmbient(this.checked)" />
                             <span class="switch-track"></span>
                           </span>
                         </label>
@@ -1886,6 +1904,8 @@
         <div>
           <div class="sec-label u-mb-2">Global &amp; Workspaces</div>
           <div class="shortcut-grid">
+            <div class="shortcut-row"><span>Command Palette</span><span class="kbd">Ctrl+K</span></div>
+            <div class="shortcut-row"><span>Collapse Sidebar</span><span class="kbd">[</span></div>
             <div class="shortcut-row"><span>Light / Dark Theme</span><span class="kbd">T</span></div>
             <div class="shortcut-row"><span>Focus Mode</span><span class="kbd">F</span></div>
             <div class="shortcut-row"><span>Switch 5 Workspaces</span><span class="kbd">Alt+1..5</span></div>
@@ -1909,6 +1929,22 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="cmdPaletteModal" role="dialog" aria-modal="true" aria-label="Command Palette" onclick="handleCmdBackdropClick(event)">
+    <div class="cmd-card">
+      <div class="cmd-input-row">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 10.8L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="cmdSearchInput" class="cmd-input" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to workspace, SQL layer, domain, layout, or export..." aria-label="Search commands" oninput="renderCommandPaletteList(this.value)" />
+        <button type="button" class="btn btn-sm" onclick="closeCommandPalette()" aria-label="Close command palette">Esc</button>
+      </div>
+      <div class="cmd-list" id="cmdPaletteList" role="listbox" aria-label="Command results"></div>
+      <div class="cmd-footer">
+        <span><span class="kbd">↑</span> <span class="kbd">↓</span> Navigate</span>
+        <span><span class="kbd">Enter</span> Open</span>
+        <span><span class="kbd">Esc</span> Close</span>
+      </div>
+    </div>
+  </div>
+
 <script src="js/core/color-engine.js"></script>
 <script src="js/design/kpi-icons.js"></script>
 <script src="js/design/kpi-cards.js"></script>
@@ -1925,6 +1961,7 @@
 <script src="js/sql/sql-workbench.js"></script>
 <script src="js/app/listeners.js"></script>
 <script src="js/pq/power-query.js"></script>
+<script src="js/app/v1-ux-enhancements.js"></script>
 <script src="js/app/domains-boot.js"></script>
 </body>
 </html>

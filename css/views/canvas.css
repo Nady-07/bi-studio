@@ -57,9 +57,9 @@
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
     cursor: pointer;
-    transition: transform 120ms var(--ease), box-shadow 140ms var(--ease);
+    transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
   }
-  .swatch:hover { transform: scale(1.06); }
+  .swatch:hover { border-color: var(--text-primary); box-shadow: 0 0 0 1px var(--text-primary); }
   .swatch.active { box-shadow: 0 0 0 2px var(--rail), 0 0 0 3.5px var(--mn-white); }
   .pal-chip {
     display: flex; flex-direction: column; align-items: center; cursor: pointer;
@@ -724,9 +724,9 @@
     border: 1px solid var(--border-default);
     cursor: pointer;
     position: relative;
-    transition: transform 120ms var(--ease), border-color 120ms var(--ease);
+    transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
   }
-  .bg-preset-swatch:hover { transform: scale(1.05); border-color: var(--border-strong); }
+  .bg-preset-swatch:hover { border-color: var(--text-primary); box-shadow: 0 0 0 1px var(--text-primary); }
   .bg-preset-swatch.active { box-shadow: 0 0 0 1.5px var(--panel), 0 0 0 3px var(--mn-white); }
   .bg-actions-row {
     display: flex;
@@ -891,13 +891,12 @@
     border-radius: var(--radius-md);
     border: 1.5px solid var(--border-subtle);
     box-shadow: var(--shadow-control), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), border-color 140ms var(--ease);
+    transition: box-shadow var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
   }
-  #presets .swatch:hover { transform: translateY(-2px) scale(1.04); border-color: var(--border-strong); }
+  #presets .swatch:hover { border-color: var(--text-primary); box-shadow: 0 0 0 1px var(--text-primary), var(--shadow-control); }
   #presets .swatch.active {
     border-color: var(--bg-active);
     box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent-fg);
-    transform: scale(1.03);
   }
   .palette-strip {
     display: grid;
@@ -907,9 +906,9 @@
   .pal-chip {
     padding: 8px 6px;
     gap: 6px;
-    transition: transform 130ms var(--ease), border-color 130ms var(--ease), background 130ms var(--ease);
+    transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
   }
-  .pal-chip:hover { transform: translateY(-1px); border-color: var(--border-strong); background: var(--bg-hover); }
+  .pal-chip:hover { border-color: var(--border-strong); background: var(--bg-hover); }
   .pal-dot {
     width: 24px;
     height: 24px;
@@ -922,9 +921,9 @@
     padding: 10px;
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-control);
-    transition: transform 140ms var(--ease), border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+    transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
   }
-  .theme-preset-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-card-hover); }
+  .theme-preset-card:hover { box-shadow: var(--shadow-card-hover); border-color: var(--border-strong); }
   .theme-preset-card.active {
     border-color: var(--accent-fg);
     box-shadow: 0 0 0 1px var(--accent-fg), var(--shadow-card);
@@ -1075,12 +1074,12 @@
     opacity: 0.92;
   }
   .freeform-box.is-kpi:hover {
-    border-color: #10B981;
-    background: rgba(16, 185, 129, 0.13);
+    border-color: var(--sem-success);
+    background: var(--sem-success-bg);
   }
   .freeform-box.is-kpi.selected {
-    border-color: #10B981;
-    background: rgba(16, 185, 129, 0.13);
+    border-color: var(--sem-success);
+    background: var(--sem-success-bg);
   }
   .freeform-bar {
     position: absolute;
@@ -1123,7 +1122,7 @@
     padding: 0;
   }
   .freeform-act-btn:hover { color: #FFFFFF; border-color: transparent; }
-  .freeform-act-btn.del:hover { background: #EF4444; }
+  .freeform-act-btn.del:hover { background: var(--sem-danger); }
   .freeform-resize-se {
     position: absolute;
     right: -1px;
@@ -1209,7 +1208,7 @@
     place-items: center;
     padding: 0;
   }
-  .client-preset-del:hover { background: rgba(239, 68, 68, 0.15); color: #EF4444; }
+  .client-preset-del:hover { background: var(--sem-danger-bg); color: var(--sem-danger); }
   .client-preset-empty { font-size: var(--fs-xs); color: var(--text-muted); }
   .ff-tool-btn {
     border-radius: var(--radius-pill);
@@ -1520,7 +1519,8 @@
   }
   .canvas-stage-bg {
     background-color: var(--canvas-stage-bg);
-    background-image: none;
+    background-image: radial-gradient(color-mix(in srgb, var(--text-primary) 7%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
   .canvas-stage-bar {
     height: 46px;

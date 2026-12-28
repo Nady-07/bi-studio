@@ -144,7 +144,7 @@ function renderIconsStudio(pal) {
         </div>
       </div>
     `).join('')
-    : `<div style="grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--text-secondary);font-size:13px;">No icons match "${escXml(state.iconSearch)}". Try searching <em>revenue</em>, <em>churn</em>, <em>margin</em>, or <em>sla</em>.</div>`;
+    : `<div class="v1-empty-state"><div class="v1-empty-title">No icons match "${escXml(state.iconSearch)}"</div><div class="v1-empty-sub">Try searching <em>revenue</em>, <em>churn</em>, <em>margin</em>, or <em>sla</em>.</div><button type="button" class="btn btn-sm" onclick="clearIconSearchFilter()">Reset Icon Filter</button></div>`;
 }
 
 function render(opts = {}) {
@@ -620,6 +620,9 @@ function render(opts = {}) {
     renderPowerQueryWorkbench(pal);
   } else if (state.view === 'guide') {
     renderGuideWorkbench(pal);
+  }
+  if (typeof updateRailOverallProgress === 'function') {
+    updateRailOverallProgress();
   }
   if (typeof syncAriaTabsAndNav === 'function') {
     syncAriaTabsAndNav();

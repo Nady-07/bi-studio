@@ -862,6 +862,7 @@
   .stage-scroll {
     padding: 28px 32px 56px;
     background: var(--bg-ground);
+    scroll-padding-top: 24px;
   }
   .stage-hud {
     background: var(--bg-hud);
@@ -974,4 +975,131 @@
     .stage-scroll { padding: 16px 14px 36px; }
     .subtab-bar { justify-content: flex-start; padding: 0 12px; min-height: 46px; }
     .inspector-drawer.open { top: 0; width: min(340px, 94vw); }
+    .rail-collapse-btn { display: none; }
 }
+
+  /* ==================== V1 UI/UX PRO MAX SHELL ENHANCEMENTS ==================== */
+  .rail-brand-meta { min-width: 0; flex: 1; }
+  .rail-collapse-btn {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  }
+  .rail-collapse-btn:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+
+  .rail-progress-card {
+    margin: 0 12px 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rail-prog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--fs-2xs);
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .rail-prog-head strong {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .rail-prog-track {
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+    overflow: hidden;
+  }
+  .rail-prog-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--text-primary);
+    transition: width var(--dur-2) var(--ease-out);
+  }
+
+  /* Slim Collapsed Sidebar (64px) — Preserves V1 Cream/Aloe & Night Track */
+  body.rail-collapsed .app-rail { width: 64px; }
+  body.rail-collapsed .rail-brand {
+    height: auto;
+    padding: 10px 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  body.rail-collapsed .rail-brand-meta,
+  body.rail-collapsed .nav-group-label,
+  body.rail-collapsed .nav-label,
+  body.rail-collapsed .nav-badge,
+  body.rail-collapsed .rail-progress-card,
+  body.rail-collapsed .rail-util-label { display: none; }
+  body.rail-collapsed .rail-collapse-btn svg { transform: rotate(180deg); }
+  body.rail-collapsed .rail-nav { padding: 12px 8px; }
+  body.rail-collapsed .nav-item { width: 40px; height: 40px; margin: 0 auto; justify-content: center; padding: 0; }
+  body.rail-collapsed .rail-utility { grid-template-columns: 1fr; justify-items: center; }
+  body.rail-collapsed .rail-util-btn { width: 36px; height: 36px; padding: 0; }
+
+  @media (max-width: 960px) {
+    .rail-collapse-btn { display: none; }
+    body.rail-collapsed .app-rail { width: 264px; }
+    body.rail-collapsed .rail-brand { height: 56px; padding: 0 20px; flex-direction: row; justify-content: flex-start; gap: 12px; }
+    body.rail-collapsed .rail-brand-meta,
+    body.rail-collapsed .nav-group-label,
+    body.rail-collapsed .nav-label,
+    body.rail-collapsed .nav-badge,
+    body.rail-collapsed .rail-progress-card,
+    body.rail-collapsed .rail-util-label { display: block; }
+    body.rail-collapsed .nav-item { justify-content: flex-start; padding: 0 11px; }
+    body.rail-collapsed .rail-utility { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* V1 Pill Command Palette Trigger in Header */
+  .cmd-trigger-btn {
+    height: 34px;
+    padding: 0 8px 0 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .cmd-trigger-btn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+  @media (max-width: 1280px) {
+    .cmd-trigger-txt { display: none; }
+  }
+  @media (max-width: 1120px) {
+    .cmd-trigger-btn { width: 34px; padding: 0; justify-content: center; }
+    .cmd-trigger-btn .kbd { display: none; }
+  }
+  @media (max-width: 767px) {
+    .cmd-trigger-btn { width: 44px; height: 44px; min-width: 44px; padding: 0; }
+  }
