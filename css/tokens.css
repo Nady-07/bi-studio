@@ -1,11 +1,21 @@
 /* ============================================================================
-   Design Tokens — Light (Cream / Aloe / Pistachio) & Dark (Night / Slate-Teal)
+   Design Tokens — V1 Black + Cream / Pure Black Night · Stripe Indigo Accent
+   Keeps V1's Black (#000000) + Cream (#fbfbf5) + Pure Black Night (#000000)
+   Replaces ONLY the second color (Aloe/Pistachio & Slate-Teal) with Stripe
+   Indigo (#533afd / #b9b9f9 / #dcd8fe / #eceafe / #1c1e54 from stripe/DESIGN.md)
    Note: --accent is reserved for the exported Power BI canvas brand color.
          Use --accent-ui for application chrome.
    ============================================================================ */
 
 :root {
-  /* Core Neutral & Brand Primitives */
+  /* Stripe Secondary Accent Primitives (from stripe/DESIGN.md) */
+  --stripe-primary: #533afd;
+  --stripe-primary-deep: #4434d4;
+  --stripe-primary-soft: #665efd;
+  --stripe-primary-subdued: #b9b9f9;
+  --stripe-brand-dark-900: #1c1e54;
+
+  /* Core Neutral & Brand Primitives (Black & Cream preserved untouched) */
   --sh-primary: #000000;
   --sh-ink: #000000;
   --sh-on-primary: #ffffff;
@@ -14,20 +24,20 @@
   --sh-canvas-night-elevated: #0a0a0a;
   --sh-canvas-light: #ffffff;
   --sh-canvas-cream: #fbfbf5;
-  --sh-surface-elevated-dark: #1e2c31;
+  --sh-surface-elevated-dark: #1c1e54;
   --sh-shade-30: #d4d4d8;
   --sh-shade-40: #a1a1aa;
   --sh-shade-50: #71717a;
   --sh-shade-60: #52525b;
   --sh-shade-70: #3f3f46;
   --sh-hairline-light: #e4e4e7;
-  --sh-hairline-dark: #1e2c31;
-  --sh-aloe-10: #c1fbd4;
-  --sh-pistachio-10: #d4f9e0;
-  --sh-link-cool-1: #9dabad;
+  --sh-hairline-dark: #23232c;
+  --sh-aloe-10: #dcd8fe;
+  --sh-pistachio-10: #eceafe;
+  --sh-link-cool-1: #b4b4d8;
   --sh-link-cool-2: #9797a2;
   --sh-link-cool-3: #bdbdca;
-  --sh-link-mint: #99b3ad;
+  --sh-link-mint: #b9b9f9;
 
   /* Elevation Scale */
   --sh-elev-0: none;
@@ -122,7 +132,7 @@ html[data-ui-theme="light"] {
   --accent-fg: var(--sh-ink);
   --accent-soft: var(--sh-aloe-10);
   --accent-ui: var(--sh-ink);
-  --ring: var(--sh-ink);
+  --ring: var(--stripe-primary);
 
   /* Semantic Status Tokens */
   --sem-success: #0c5132;
@@ -184,18 +194,17 @@ html[data-ui-theme="light"] {
 }
 
 /* ============================================================================
-   Dark Theme (Night): Pure Black (#000000) + #0a0a0a + Slate-Teal (#1e2c31)
-   Zero aloe (#c1fbd4) or pistachio (#d4f9e0) anywhere on dark surfaces.
+   Dark Theme (Night): Pure Black (#000000) + #0a0a0a + Stripe Indigo (#1c1e54)
    ============================================================================ */
 html[data-ui-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces */
+  /* Surfaces (Pure Black preserved; neutral charcoal for generic pills, #1c1e54 for accent surfaces) */
   --bg-ground: var(--sh-canvas-night);
   --bg-rail: var(--sh-canvas-night);
   --bg-surface: var(--sh-canvas-night-elevated);
-  --bg-elevated: var(--sh-surface-elevated-dark);
-  --bg-hover: var(--sh-surface-elevated-dark);
+  --bg-elevated: #141419;
+  --bg-hover: #1b1b24;
   --bg-code: var(--sh-canvas-night);
   --bg-header: var(--sh-canvas-night);
   --bg-hud: var(--sh-canvas-night-elevated);
@@ -203,24 +212,24 @@ html[data-ui-theme="dark"] {
   --text-on-active: var(--sh-canvas-night);
   --backdrop-bg: rgba(0, 0, 0, 0.72);
 
-  /* Borders & Tints — crisp slate-teal separation on dark */
+  /* Borders & Tints — crisp neutral charcoal separation on pure black */
   --tint-1: var(--sh-canvas-night-elevated);
-  --tint-2: var(--sh-surface-elevated-dark);
-  --border-subtle: #1e2c31;
-  --border-default: #293c43;
+  --tint-2: #1a1a24;
+  --border-subtle: #1f1f28;
+  --border-default: #2d2d3a;
   --border-strong: var(--sh-on-dark);
 
   /* Text (WCAG 2.2 AA >= 4.5:1 verified on #000000 and #0a0a0a) */
   --text-primary: var(--sh-on-dark);
   --text-secondary: #b8bcc8;
-  --text-muted: #98a9ad;
+  --text-muted: #9a9eb0;
 
   /* Chrome Accent & Focus */
   --accent: var(--sh-on-dark);
   --accent-fg: var(--sh-on-dark);
   --accent-soft: var(--sh-surface-elevated-dark);
   --accent-ui: var(--sh-on-dark);
-  --ring: var(--sh-on-dark);
+  --ring: var(--stripe-primary-subdued);
 
   /* Semantic Status Tokens */
   --sem-success: #8fe3b5;

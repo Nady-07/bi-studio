@@ -717,17 +717,20 @@
   }
   html[data-ui-theme="light"] .hdr-domain-wrap {
     background: var(--sh-pistachio-10);
-    border-color: var(--sh-hairline-light);
+    border-color: var(--stripe-primary-subdued);
   }
   html[data-ui-theme="dark"] .hdr-domain-wrap {
-    background: var(--sh-canvas-night-elevated);
-    border-color: var(--sh-hairline-dark);
+    background: var(--sh-surface-elevated-dark);
+    border-color: rgba(185, 185, 249, 0.35);
   }
   .hdr-domain-dot {
     width: 8px;
     height: 8px;
     border-radius: var(--radius-pill);
-    background: var(--text-primary);
+    background: var(--stripe-primary);
+  }
+  html[data-ui-theme="dark"] .hdr-domain-dot {
+    background: var(--stripe-primary-subdued);
   }
   .hdr-domain-select {
     font-family: var(--font-ui);

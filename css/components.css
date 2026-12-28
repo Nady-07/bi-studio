@@ -626,10 +626,10 @@
   html[data-ui-theme="light"] .btn-accent-soft {
     background: var(--sh-aloe-10);
     color: var(--sh-ink);
-    border: 1px solid var(--sh-aloe-10);
+    border: 1px solid var(--stripe-primary-subdued);
   }
   html[data-ui-theme="light"] .btn-accent-soft:hover {
-    background: var(--sh-pistachio-10);
+    background: var(--stripe-primary-subdued);
     color: var(--sh-ink);
     border-color: var(--sh-ink);
   }
@@ -1225,7 +1225,7 @@
     padding: 2px 6px;
   }
   html[data-ui-theme="light"] .role-fact { background: var(--sh-primary); color: var(--sh-on-primary); border: 1px solid var(--sh-primary); }
-  html[data-ui-theme="light"] .role-dim { background: var(--sh-aloe-10); color: var(--sh-ink); border: 1px solid var(--sem-success-border); }
+  html[data-ui-theme="light"] .role-dim { background: var(--sh-aloe-10); color: var(--sh-ink); border: 1px solid var(--stripe-primary-subdued); }
   html[data-ui-theme="light"] .role-date { background: var(--sem-success-bg); color: var(--sem-success); border: 1px solid var(--sem-success-border); }
   html[data-ui-theme="light"] .role-bridge { background: var(--sem-warn-bg); color: var(--sem-warn); border: 1px solid var(--sem-warn-border); }
   html[data-ui-theme="light"] .role-measures { background: var(--sem-purple-bg); color: var(--sem-purple); border: 1px solid var(--sem-purple); }
@@ -1289,7 +1289,7 @@
     font-weight: 500;
     padding: 10px 18px;
   }
-  html[data-ui-theme="light"] .toast-dot { background: var(--sh-primary); }
+  html[data-ui-theme="light"] .toast-dot { background: var(--stripe-primary); }
   html[data-ui-theme="dark"] .toast-dot { background: var(--sh-link-mint); }
   @media (max-width: 767px) {
     .btn-icon-only {
