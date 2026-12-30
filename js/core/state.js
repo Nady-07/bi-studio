@@ -157,6 +157,60 @@ const CANVAS_ARCH_META = {
   horizon_6:  { defaultKpis: 6, defaultCharts: 4, bodyCut: '<g id="04_Horizon_KPIs">',        stage: { x: 216, y: 86,  w: 1032, h: 608 }, kpiMode: 'row',      kpiH: 88,  gap: 14, style: 'horizon' }
 };
 
+const HEADER_ZONE_META = {
+  glass:     { groupId: '02_Glass_Header',             x: 32,  y: 20, w: 1216, h: 56, showLogo: true,  showFilter: true,  cardSurface: true,  onBrand: false, labelBox: { x: 30,  y: 12, w: 1222, h: 66 } },
+  bento1:    { groupId: '02_Header_Bar',               x: 32,  y: 16, w: 1216, h: 56, showLogo: true,  showFilter: true,  cardSurface: false, onBrand: false, labelBox: { x: 30,  y: 12, w: 1222, h: 66 } },
+  bento2:    { groupId: '02_Header_Bar',               x: 32,  y: 16, w: 1216, h: 56, showLogo: true,  showFilter: true,  cardSurface: false, onBrand: false, labelBox: { x: 30,  y: 12, w: 1222, h: 66 } },
+  vertical:  { groupId: '02_Header_Bar',               x: 32,  y: 16, w: 1216, h: 56, showLogo: true,  showFilter: true,  cardSurface: false, onBrand: false, labelBox: { x: 30,  y: 12, w: 1222, h: 66 } },
+  sidebar:   { groupId: '03_Workspace_Header',         x: 240, y: 16, w: 1016, h: 56, showLogo: false, showFilter: true,  cardSurface: false, onBrand: false, labelBox: { x: 234, y: 12, w: 1026, h: 66 } },
+  swiss:     { groupId: '02_Header_Bar',               x: 32,  y: 14, w: 1216, h: 56, showLogo: true,  showFilter: true,  cardSurface: false, onBrand: false, labelBox: { x: 30,  y: 10, w: 1222, h: 64 } },
+  terminal:  { groupId: '03_Top_Telemetry_Bar',        x: 84,  y: 16, w: 1172, h: 52, showLogo: false, showFilter: true,  cardSurface: true,  onBrand: false, labelBox: { x: 82,  y: 12, w: 1178, h: 60 } },
+  banner:    { groupId: '02_Banner_Masthead',          x: 32,  y: 16, w: 1216, h: 60, showLogo: true,  showFilter: true,  cardSurface: false, onBrand: true,  labelBox: { x: 30,  y: 12, w: 1222, h: 68 } },
+  slicer:    { groupId: '03_Main_Header',              x: 252, y: 16, w: 1004, h: 54, showLogo: false, showFilter: false, cardSurface: false, onBrand: false, labelBox: { x: 246, y: 12, w: 1014, h: 64 } },
+  crm_table: { groupId: '03_CRM_Header',               x: 224, y: 16, w: 1028, h: 56, showLogo: false, showFilter: false, cardSurface: false, onBrand: false, labelBox: { x: 218, y: 12, w: 1038, h: 66 } },
+  dual_rail: { groupId: '03_Center_Header',            x: 86,  y: 16, w: 802,  h: 54, showLogo: false, showFilter: true,  cardSurface: false, onBrand: false, labelBox: { x: 82,  y: 12, w: 810,  h: 64 } },
+  horizon_6: { groupId: '03_Floating_Utility_Capsule', x: 216, y: 16, w: 1032, h: 56, showLogo: false, showFilter: false, cardSurface: false, onBrand: false, labelBox: { x: 212, y: 12, w: 1040, h: 66 } }
+};
+
+function removeSvgGroupById(svgStr, groupId) {
+  if (!svgStr || !groupId) return svgStr;
+  const startToken = `<g id="${groupId}"`;
+  const startIdx = svgStr.indexOf(startToken);
+  if (startIdx < 0) return svgStr;
+  let depth = 0;
+  const tagRe = /<\/?g\b[^>]*>/g;
+  tagRe.lastIndex = startIdx;
+  let m;
+  while ((m = tagRe.exec(svgStr)) !== null) {
+    const tag = m[0];
+    if (tag.startsWith('</g')) {
+      depth--;
+      if (depth <= 0) {
+        return svgStr.slice(0, startIdx) + svgStr.slice(m.index + tag.length);
+      }
+    } else if (!tag.endsWith('/>')) {
+      depth++;
+    }
+  }
+  return svgStr;
+}
+
+function stripSvgLabelsInBox(labelsInner, box) {
+  if (!labelsInner || !box) return labelsInner;
+  return labelsInner.split('\n').filter(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return false;
+    if (!trimmed.startsWith('<text')) return true;
+    const xm = trimmed.match(/(?:^|\s)x="([0-9.]+)"/);
+    const ym = trimmed.match(/(?:^|\s)y="([0-9.]+)"/);
+    if (!xm || !ym) return true;
+    const tx = parseFloat(xm[1]);
+    const ty = parseFloat(ym[1]);
+    const inside = tx >= box.x && tx <= (box.x + box.w) && ty >= box.y && ty <= (box.y + box.h);
+    return !inside;
+  }).join('\n');
+}
+
 const state = {
   // Active workspace view: 'guide' | 'sql' | 'pq' | 'dax' | 'canvas' | 'cards' | 'icons'
   view: 'guide',
@@ -425,7 +479,7 @@ function getEffectiveCanvasCounts(tplIndex) {
     ? state.customZones.filter(z => z.kind === 'kpi' || z.kind === 'kpi-hero').length
     : (state.kpiCount === 'auto' ? meta.defaultKpis : clamp(Number(state.kpiCount) || 0, 0, 6));
   const effCharts = hasFreeform
-    ? state.customZones.filter(z => !['kpi', 'kpi-hero', 'slicers', 'filter', 'text', 'panel', 'image'].includes(z.kind)).length
+    ? state.customZones.filter(z => !['kpi', 'kpi-hero', 'slicers', 'filter', 'text', 'panel', 'image', 'header'].includes(z.kind)).length
     : (state.chartCount === 'auto' ? meta.defaultCharts : clamp(Number(state.chartCount) || 1, 1, 6));
   const isCustomSize = ['4:3', 'tall', 'mobile', 'custom'].includes(state.pageSize);
   const isCustom = hasFreeform || state.kpiCount !== 'auto' || state.chartCount !== 'auto' || state.chartLayout !== 'balanced' || state.gridGap !== 'normal' || isCustomSize;
@@ -592,14 +646,23 @@ function composeCustomCanvas(tpl, res, opts) {
   // Pro Freeform Engine: renders all user-edited & inserted elements in exact z-order with full per-element styling
   if (isFreeform && typeof renderAllProFreeformZonesSVG === 'function') {
     const cSlotsPro = (state.chartSlots && state.chartSlots.length) ? state.chartSlots : DEFAULT_CHART_SLOTS();
+    const hMeta = HEADER_ZONE_META[tpl.id];
+    const hasHeaderZone = customZones.some(z => z.kind === 'header');
+    const ownsHeader = hasHeaderZone || Boolean(state.customHeaderRemoved);
+    let effectiveShellBody = shellBody;
+    let effectiveShellLabels = shellLabels;
+    if (ownsHeader && hMeta) {
+      effectiveShellBody = removeSvgGroupById(effectiveShellBody, hMeta.groupId);
+      effectiveShellLabels = stripSvgLabelsInBox(effectiveShellLabels, hMeta.labelBox);
+    }
     const proOut = renderAllProFreeformZonesSVG(customZones, {
-      pal, isDark, uid, st, ink, sub, surf, border, divLine, strongRule, heroDiv, rc, rp, shAttr, hasShadow, kpis, cSlots: cSlotsPro, showLabels, radius
+      pal, isDark, uid, st, ink, sub, surf, border, divLine, strongRule, heroDiv, rc, rp, shAttr, hasShadow, kpis, cSlots: cSlotsPro, showLabels, radius, tpl, copy: opts.copy || getCopyForTemplate(tpl)
     });
     const finalDefs = proOut.extraDefs ? res.defs.replace('</defs>', `${proOut.extraDefs}\n  </defs>`) : res.defs;
-    const finalLabelsInner = `${shellLabels}\n${proOut.labels}`;
+    const finalLabelsInner = `${effectiveShellLabels}\n${proOut.labels}`;
     return {
       defs: finalDefs,
-      body: `${shellBody}\n  <g id="03_Pro_Freeform_Layer">\n${proOut.body}\n  </g>`,
+      body: `${effectiveShellBody}\n  <g id="03_Pro_Freeform_Layer">\n${proOut.body}\n  </g>`,
       labels: wrapLabelsGroup(showLabels, finalLabelsInner),
       zones: [...zones, ...proOut.zones]
     };
@@ -1578,11 +1641,11 @@ function applyNavBarSurfaceOverride(tpl, res, opts) {
 
   let newBody = res.body;
 
-  // 1. Restyle existing navigation / sidebar / menu / filter bar rects
+  // 1. Restyle existing navigation / sidebar / menu / filter bar rects (respect custom Pro Header fill)
   if (meta.rects) {
     for (const r of meta.rects) {
       const re = new RegExp(`<rect\\b[^>]*\\bx="${r.x}"[^>]*\\by="${r.y}"[^>]*\\bwidth="${r.w}"[^>]*\\bheight="${r.h}"[^>]*\\/?>`);
-      newBody = newBody.replace(re, (m) => restyleRectTag(m, fillVal, fillOp, strokeVal));
+      newBody = newBody.replace(re, (m) => /\bdata-pro-fill="1"/.test(m) ? m : restyleRectTag(m, fillVal, fillOp, strokeVal));
     }
   }
 
@@ -1790,6 +1853,18 @@ function buildCanvasSVG(tplIndex, mode, opts = {}) {
         return z;
       })
     });
+  }
+
+  // Live Multi-Page Header Sync: even outside freeform Edit Mode, if 2+ pages exist (e.g. user created Page 2)
+  // or Page 1 was renamed / given a custom tab color, render our dynamic Header bar with live active-page coloring!
+  const hasFreeformHeader = cfg.hasFreeform && Array.isArray(state.customZones) && (state.customZones.some(z => z.kind === 'header') || Boolean(state.customHeaderRemoved));
+  const needsLivePageHeader = !hasFreeformHeader && typeof renderLiveTemplateHeaderSVG === 'function' && (
+    (Array.isArray(state.canvasPages) && state.canvasPages.length >= 2) ||
+    (Array.isArray(state.canvasPages) && state.canvasPages[state.activePageIdx] && state.canvasPages[state.activePageIdx].headerOverride) ||
+    (Array.isArray(state.canvasPages) && state.canvasPages[0] && (state.canvasPages[0].tabColor || (state.canvasPages[0].name && state.canvasPages[0].name !== 'Page 1')))
+  );
+  if (needsLivePageHeader) {
+    res = renderLiveTemplateHeaderSVG(tpl, res, { pal, isDark: mode === 'dark', uid, radius: state.radius, showLabels, copy });
   }
 
   // Extend background, clips & full-width/height rails for non-1280×720 page sizes (4:3, Tall, Mobile, Custom)

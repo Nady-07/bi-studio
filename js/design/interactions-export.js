@@ -70,9 +70,9 @@ function renderCanvasHotspots(tpl, zones) {
 let __ffSeq = 1;
 function snapshotZonesToFreeform() {
   buildCanvasSVG(state.tplIndex, state.mode, { uid: 'snap_', captureZones: true });
-  const src = (window.__lastCanvasZones || []).filter(z => z.kind !== 'slicers');
+  const src = (window.__lastCanvasZones || []).filter(z => z.kind !== 'slicers' && z.kind !== 'header');
   let kIdx = 0, cIdx = 0;
-  state.customZones = src.map((z) => {
+  const zones = src.map((z) => {
     const isKpi = z.kind === 'kpi' || z.kind === 'kpi-hero';
     const slotIdx = isKpi ? (kIdx++ % state.kpiSlots.length) : (cIdx++ % state.chartSlots.length);
     return {
@@ -83,6 +83,12 @@ function snapshotZonesToFreeform() {
       isHero: z.kind === 'kpi-hero'
     };
   });
+  if (typeof buildDefaultHeaderZone === 'function') {
+    const tpl = TEMPLATES[state.tplIndex] || TEMPLATES[0];
+    zones.push(buildDefaultHeaderZone(tpl.id));
+  }
+  state.customHeaderRemoved = false;
+  state.customZones = zones;
 }
 
 function toggleFreeformMode() {

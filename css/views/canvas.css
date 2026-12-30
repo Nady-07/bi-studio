@@ -1611,7 +1611,7 @@
   }
   .csb-page-select {
     height: 30px;
-    padding: 0 8px 0 10px;
+    padding: 0 10px 0 10px;
     border: none;
     background: transparent;
     color: var(--text-primary);
@@ -1619,7 +1619,7 @@
     font-size: var(--fs-xs);
     font-weight: 500;
     cursor: pointer;
-    max-width: 96px;
+    max-width: 136px;
   }
   .csb-page-select option { background: var(--bg-surface); color: var(--text-primary); }
   .csb-mini-icon-btn {
@@ -1985,3 +1985,117 @@
     padding: 0 2px;
     font-size: 11px;
   }
+
+  /* Editable Header Zone & Multi-Page Nav Tabs Manager */
+  .freeform-box.is-header {
+    border-color: var(--brand);
+    background: rgba(99, 91, 255, 0.06);
+  }
+  .freeform-box.is-header .freeform-bar {
+    top: -22px;
+    left: 0;
+    right: 0;
+  }
+  .canvas-nav-hotspot {
+    position: absolute;
+    border: 1.5px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 6;
+    transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .canvas-nav-hotspot:hover {
+    border-color: var(--brand);
+    background: rgba(99, 91, 255, 0.14);
+  }
+  .pro-pages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pro-page-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-recessed);
+    transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .pro-page-row.active {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+  }
+  .pro-page-dot-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .pro-page-row.active .pro-page-dot-btn {
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+  .pro-page-row.active .pro-page-dot-btn::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+  .pro-page-name-in {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+  .pro-page-name-in:hover,
+  .pro-page-name-in:focus {
+    background: var(--bg-surface);
+    border-color: var(--brand);
+    outline: none;
+  }
+  .pro-page-color-in {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    padding: 1px;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pro-page-mini-x {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .pro-page-mini-x:hover:not(:disabled) {
+    background: var(--sem-danger-bg);
+    color: var(--sem-danger);
+  }
+  .pro-page-mini-x:disabled { opacity: 0.3; cursor: not-allowed; }

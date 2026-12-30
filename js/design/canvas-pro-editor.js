@@ -42,6 +42,7 @@ function _proDefaultStyle() {
   return {
     fill: '',
     textColor: '',
+    subtitleColor: '',
     font: '',
     fontSize: 0,
     bold: null,
@@ -54,7 +55,12 @@ function _proDefaultStyle() {
     opacity: 100,
     radius: -1,
     shadow: null,
-    glass: false
+    glass: false,
+    navTrackFill: '',
+    activeTabBg: '',
+    activeTabText: '',
+    inactiveTabText: '',
+    filterBg: ''
   };
 }
 
@@ -154,16 +160,20 @@ function _syncUndoRedoButtons() {
   if (r) r.disabled = _proRedoStack.length === 0;
 }
 
-/* ==================== MULTI-PAGE DASHBOARD ENGINE ==================== */
+/* ==================== MULTI-PAGE DASHBOARD ENGINE & HEADER SYNC ==================== */
 function _snapshotCurrentPageObj(existing) {
+  const curHdr = Array.isArray(state.customZones) ? state.customZones.find(z => z.kind === 'header') : null;
   return {
     id: (existing && existing.id) || `pg_${Date.now()}_${Math.floor(Math.random() * 999)}`,
     name: (existing && existing.name) || 'Page 1',
+    tabColor: (existing && existing.tabColor) || '',
+    headerOverride: curHdr ? _proClone(curHdr) : ((existing && existing.headerOverride) ? _proClone(existing.headerOverride) : null),
     tplIndex: state.tplIndex,
     pageSize: state.pageSize,
     customCanvasW: state.customCanvasW || 1280,
     customCanvasH: state.customCanvasH || 720,
     customZones: state.customZones ? _proClone(state.customZones) : null,
+    customHeaderRemoved: Boolean(state.customHeaderRemoved),
     freeformMode: Boolean(state.freeformMode),
     customTitle: state.customTitle || '',
     customPeriod: state.customPeriod || '',
@@ -175,7 +185,7 @@ function _snapshotCurrentPageObj(existing) {
 
 function ensureCanvasPages() {
   if (!Array.isArray(state.canvasPages) || !state.canvasPages.length) {
-    state.canvasPages = [_snapshotCurrentPageObj({ id: 'pg_1', name: 'Page 1' })];
+    state.canvasPages = [_snapshotCurrentPageObj({ id: 'pg_1', name: 'Page 1', tabColor: '' })];
     state.activePageIdx = 0;
   }
   state.activePageIdx = clamp(state.activePageIdx || 0, 0, state.canvasPages.length - 1);
@@ -197,6 +207,7 @@ function _loadCanvasPageAt(idx) {
   state.customCanvasW = p.customCanvasW || 1280;
   state.customCanvasH = p.customCanvasH || 720;
   state.customZones = p.customZones ? _proClone(p.customZones) : null;
+  state.customHeaderRemoved = Boolean(p.customHeaderRemoved);
   state.freeformMode = Boolean(p.freeformMode && state.customZones && state.customZones.length);
   state.customTitle = p.customTitle || '';
   state.customPeriod = p.customPeriod || '';
@@ -211,33 +222,189 @@ function _loadCanvasPageAt(idx) {
 }
 
 function switchCanvasPage(idx) {
+  const wasHeader = Boolean(state.freeformMode) && _getSelectedIds().some(id => (state.customZones || []).some(z => z.id === id && z.kind === 'header'));
   syncActiveCanvasPage();
   _loadCanvasPageAt(Number(idx));
+  if (wasHeader) {
+    if (!Array.isArray(state.customZones) || !state.customZones.length) snapshotZonesToFreeform();
+    let hdr = state.customZones.find(z => z.kind === 'header');
+    if (!hdr) {
+      const tpl = TEMPLATES[state.tplIndex] || TEMPLATES[0];
+      hdr = buildDefaultHeaderZone(tpl.id);
+      state.customZones.push(hdr);
+    }
+    state.freeformMode = true;
+    _setSelectedIds([hdr.id]);
+    state.sidebarTab = 'item';
+  }
   render();
   showToast(`Switched to ${state.canvasPages[state.activePageIdx].name}`);
 }
 
 function addCanvasPage() {
+  const wasHeader = _getSelectedIds().some(id => (state.customZones || []).some(z => z.id === id && z.kind === 'header'));
   syncActiveCanvasPage();
   const pages = ensureCanvasPages();
   const nextNum = pages.length + 1;
-  const clone = _snapshotCurrentPageObj({ id: `pg_${Date.now()}`, name: `Page ${nextNum}` });
+  const clone = _snapshotCurrentPageObj({ id: `pg_${Date.now()}`, name: `Page ${nextNum}`, tabColor: '' });
   pages.push(clone);
   _loadCanvasPageAt(pages.length - 1);
+  if (wasHeader && Array.isArray(state.customZones)) {
+    const hdr = state.customZones.find(z => z.kind === 'header');
+    if (hdr) _setSelectedIds([hdr.id]);
+  }
   render();
-  showToast(`Created ${clone.name}`);
+  showToast(`Created ${clone.name} — added to Header Navigation & highlighted`);
 }
 
-function deleteCanvasPage() {
+function deleteCanvasPage(targetIdx) {
   const pages = ensureCanvasPages();
   if (pages.length <= 1) {
     showToast('Keep at least 1 page in your dashboard');
     return;
   }
-  const removed = pages.splice(state.activePageIdx, 1)[0];
-  _loadCanvasPageAt(Math.max(0, state.activePageIdx - 1));
+  const idx = targetIdx !== undefined ? clamp(Number(targetIdx), 0, pages.length - 1) : state.activePageIdx;
+  const removed = pages.splice(idx, 1)[0];
+  const nextIdx = idx <= state.activePageIdx ? Math.max(0, state.activePageIdx - 1) : state.activePageIdx;
+  _loadCanvasPageAt(Math.min(nextIdx, pages.length - 1));
   render();
   showToast(`Deleted ${removed.name}`);
+}
+
+function renameCanvasPage(idx, newName, liveOnly) {
+  const pages = ensureCanvasPages();
+  const i = clamp(Number(idx), 0, pages.length - 1);
+  const clean = String(newName || '').slice(0, 26);
+  pages[i].name = clean || `Page ${i + 1}`;
+  const pgSel = document.getElementById('canvasPageSelect');
+  if (pgSel && pgSel.options[i]) pgSel.options[i].textContent = pages[i].name;
+  if (liveOnly) {
+    const baseEl = document.getElementById('previewBase');
+    if (baseEl) {
+      baseEl.innerHTML = buildCanvasSVG(state.tplIndex, state.mode, {
+        uid: `live_${state.mode}_`,
+        forDomPreview: true,
+        includeSamples: state.showSamples,
+        includeZones: state.showZones,
+        captureZones: true
+      });
+    }
+    return;
+  }
+  render({ skipSlotEditor: true });
+}
+
+function setCanvasPageTabColor(idx, hex) {
+  const pages = ensureCanvasPages();
+  const i = clamp(Number(idx), 0, pages.length - 1);
+  pages[i].tabColor = /^#[0-9a-fA-F]{6}$/.test(String(hex || '')) ? String(hex).toUpperCase() : '';
+  render({ skipSlotEditor: true });
+}
+
+function syncHeaderToAllPages() {
+  syncActiveCanvasPage();
+  const pages = ensureCanvasPages();
+  const curHdr = (state.customZones || []).find(z => z.kind === 'header') || pages[state.activePageIdx]?.headerOverride;
+  if (!curHdr) { showToast('No Header Bar on this page to sync'); return; }
+  pages.forEach((p, idx) => {
+    if (idx === state.activePageIdx) return;
+    const copyHdr = _proClone(curHdr);
+    p.headerOverride = copyHdr;
+    if (Array.isArray(p.customZones) && p.customZones.length) {
+      const hIdx = p.customZones.findIndex(z => z.kind === 'header');
+      if (hIdx >= 0) p.customZones[hIdx] = _proClone(copyHdr);
+      else p.customZones.push(_proClone(copyHdr));
+    }
+    p.customHeaderRemoved = false;
+  });
+  showToast(`Synced Header style & layout to all ${pages.length} pages`);
+}
+
+function getHeaderNavTabs() {
+  const pages = ensureCanvasPages();
+  if (pages.length >= 2) {
+    return pages.map((p, i) => ({
+      label: (p.name && p.name.trim()) || `Page ${i + 1}`,
+      active: i === state.activePageIdx,
+      pageIdx: i,
+      color: p.tabColor || ''
+    }));
+  }
+  if (state.customNavTabs && state.customNavTabs.trim()) {
+    return state.customNavTabs.split(',').map(s => s.trim()).filter(Boolean).slice(0, 6).map((label, i) => ({
+      label,
+      active: i === 0,
+      pageIdx: i === 0 ? 0 : -1,
+      color: i === 0 ? (pages[0]?.tabColor || '') : ''
+    }));
+  }
+  if (pages[0] && pages[0].name && pages[0].name.trim() && pages[0].name.trim() !== 'Page 1') {
+    return [{
+      label: pages[0].name.trim(),
+      active: true,
+      pageIdx: 0,
+      color: pages[0].tabColor || ''
+    }];
+  }
+  return [
+    { label: 'Overview', active: true,  pageIdx: 0,  color: pages[0]?.tabColor || '' },
+    { label: 'Trends',   active: false, pageIdx: -1, color: '' },
+    { label: 'Details',  active: false, pageIdx: -1, color: '' }
+  ];
+}
+
+function buildDefaultHeaderZone(tplId) {
+  const pages = ensureCanvasPages();
+  const activePage = pages[state.activePageIdx];
+  if (activePage && activePage.headerOverride && (!activePage.headerOverride._tplId || activePage.headerOverride._tplId === tplId)) {
+    const inherited = _proClone(activePage.headerOverride);
+    inherited.id = `z_${__ffSeq++}`;
+    return inherited;
+  }
+  const hMeta = (typeof HEADER_ZONE_META !== 'undefined' && HEADER_ZONE_META[tplId])
+    ? HEADER_ZONE_META[tplId]
+    : { x: 32, y: 20, w: 1216, h: 56, showLogo: true, showFilter: true, cardSurface: true, onBrand: false };
+  const dim = getCanvasDimensions();
+  const padR = dim.vbW < 900 ? 20 : 32;
+  const hx = Math.min(hMeta.x, Math.max(16, dim.vbW - 260));
+  const hw = dim.vbW !== 1280 ? Math.max(240, dim.vbW - hx - padR) : hMeta.w;
+  return {
+    id: `z_${__ffSeq++}`,
+    kind: 'header',
+    _tplId: tplId,
+    x: hx,
+    y: hMeta.y,
+    w: hw,
+    h: hMeta.h,
+    slotIdx: 0,
+    isHero: false,
+    locked: false,
+    customLabel: '',
+    customSub: '',
+    showLogo: hMeta.showLogo !== false,
+    showNav: true,
+    showFilter: hMeta.showFilter !== false,
+    filterLabel: 'Filters',
+    style: _proDefaultStyle()
+  };
+}
+
+function selectOrCreateHeaderZone() {
+  if (!Array.isArray(state.customZones) || !state.customZones.length) snapshotZonesToFreeform();
+  let hdr = state.customZones.find(z => z.kind === 'header');
+  if (!hdr) {
+    const tpl = TEMPLATES[state.tplIndex] || TEMPLATES[0];
+    hdr = buildDefaultHeaderZone(tpl.id);
+    state.customZones.push(hdr);
+    state.customHeaderRemoved = false;
+  }
+  state.freeformMode = true;
+  state.compareMode = false;
+  _setSelectedIds([hdr.id]);
+  state.inspectorOpen = true;
+  state.sidebarTab = 'item';
+  render({ skipSlotEditor: true });
+  showToast('Editing Header & Navigation Tabs — resize, recolor, or add pages');
 }
 
 /* ==================== PAGE SIZE, SNAP, TEXT SCALE & RTL ==================== */
@@ -331,7 +498,8 @@ function autoDistributeCanvasZones() {
   const padX = dim.vbW < 900 ? 20 : 32;
   let stageX = padX;
   let stageW = dim.vbW - padX * 2;
-  let curY = 92;
+  const hdrZone = state.customZones.find(z => z.kind === 'header');
+  let curY = hdrZone ? Math.max(92, hdrZone.y + hdrZone.h + gap) : 92;
 
   const panels = state.customZones.filter(z => z.kind === 'panel');
   if (panels.length) {
@@ -359,7 +527,7 @@ function autoDistributeCanvasZones() {
     curY += kpiH + gap;
   }
 
-  const charts = state.customZones.filter(z => !['kpi', 'kpi-hero', 'filter', 'panel', 'text', 'image', 'slicers'].includes(z.kind));
+  const charts = state.customZones.filter(z => !['kpi', 'kpi-hero', 'filter', 'panel', 'text', 'image', 'slicers', 'header'].includes(z.kind));
   if (charts.length) {
     const availH = Math.max(200, dim.vbH - curY - 24);
     const cRects = computeChartRects(stageX, curY, stageW, availH, Math.min(6, charts.length), state.chartLayout || 'balanced', gap);
@@ -387,6 +555,11 @@ function flipCanvasSidePanel() {
 
 /* ==================== RICH ELEMENT INSERTION & CRUD ==================== */
 function _zoneDisplayName(z) {
+  if (z.kind === 'header') {
+    if (z.customLabel && z.customLabel.trim()) return z.customLabel.trim();
+    const tpl = TEMPLATES[state.tplIndex] || TEMPLATES[0];
+    return (state.customTitle && state.customTitle.trim()) || tpl.defaultTitle || 'Dashboard Header';
+  }
   if (z.customLabel && z.customLabel.trim()) return z.customLabel.trim();
   if (z.kind === 'kpi' || z.kind === 'kpi-hero') {
     const s = state.kpiSlots[(z.slotIdx || 0) % state.kpiSlots.length];
@@ -405,6 +578,7 @@ function _zoneDisplayName(z) {
 }
 
 function _zoneShortTag(z) {
+  if (z.kind === 'header') return 'HEADER';
   if (z.kind === 'kpi-hero') return 'HERO';
   if (z.kind === 'kpi') return `KPI ${(z.slotIdx || 0) + 1}`;
   if (z.kind === 'filter') return 'FILTER';
@@ -420,6 +594,19 @@ function addFreeformZone(kind) {
   pushCanvasHistory();
   state.freeformMode = true;
   state.compareMode = false;
+  if (kind === 'header') {
+    const tpl = TEMPLATES[state.tplIndex] || TEMPLATES[0];
+    const z = buildDefaultHeaderZone(tpl.id);
+    if (state.customZones.some(q => q.kind === 'header')) z.y = clamp(z.y + 68, 16, Math.max(16, getCanvasDimensions().vbH - z.h - 16));
+    state.customHeaderRemoved = false;
+    state.customZones.push(z);
+    _setSelectedIds([z.id]);
+    state.inspectorOpen = true;
+    state.sidebarTab = 'item';
+    render({ skipSlotEditor: true });
+    showToast('Added Header & Nav Bar — resize, recolor, or manage pages');
+    return;
+  }
   const dim = getCanvasDimensions();
   const snap = state.canvasSnapPx || 16;
   const snapV = (v) => snap > 1 ? Math.round(v / snap) * snap : Math.round(v);
@@ -541,8 +728,10 @@ function deleteFreeformZone(id) {
     showToast('Keep at least 1 panel on the Canvas');
     return;
   }
+  const deletedHeader = state.customZones.some(z => ids.includes(z.id) && z.kind === 'header');
   pushCanvasHistory();
   state.customZones = remaining;
+  if (deletedHeader && !remaining.some(z => z.kind === 'header')) state.customHeaderRemoved = true;
   _setSelectedIds([remaining[0].id]);
   render({ skipSlotEditor: true });
   showToast(`Deleted ${ids.length} panel${ids.length > 1 ? 's' : ''}`);
@@ -551,7 +740,10 @@ function deleteFreeformZone(id) {
 function resetFreeformZones() {
   pushCanvasHistory();
   state.customZones = null;
+  state.customHeaderRemoved = false;
   state.freeformMode = false;
+  const pages = ensureCanvasPages();
+  if (pages[state.activePageIdx]) pages[state.activePageIdx].headerOverride = null;
   _setSelectedIds([]);
   render();
   showToast('Reset back to signature template layout');
@@ -677,22 +869,32 @@ function updateSelectedZoneProp(prop, val) {
     if (!z) return;
     if (prop === 'customLabel') {
       z.customLabel = String(val || '');
-      if ((z.kind === 'kpi' || z.kind === 'kpi-hero') && state.kpiSlots[z.slotIdx]) {
+      if (z.kind === 'header') {
+        state.customTitle = z.customLabel;
+        const tEl = document.getElementById('inputTitle');
+        if (tEl && document.activeElement !== tEl) tEl.value = state.customTitle;
+      } else if ((z.kind === 'kpi' || z.kind === 'kpi-hero') && state.kpiSlots[z.slotIdx]) {
         state.kpiSlots[z.slotIdx].title = z.customLabel;
-      } else if (!['filter', 'text', 'panel', 'image', 'slicers'].includes(z.kind) && state.chartSlots[z.slotIdx]) {
+      } else if (!['filter', 'text', 'panel', 'image', 'slicers', 'header'].includes(z.kind) && state.chartSlots[z.slotIdx]) {
         state.chartSlots[z.slotIdx].title = z.customLabel;
       }
     } else if (prop === 'customSub') {
       z.customSub = String(val || '');
-      if ((z.kind === 'kpi' || z.kind === 'kpi-hero') && state.kpiSlots[z.slotIdx]) {
+      if (z.kind === 'header') {
+        // Keep header customSub independent so brand/period stay intact unless edited in Copy tab
+      } else if ((z.kind === 'kpi' || z.kind === 'kpi-hero') && state.kpiSlots[z.slotIdx]) {
         state.kpiSlots[z.slotIdx].sub = z.customSub;
-      } else if (!['filter', 'text', 'panel', 'image', 'slicers'].includes(z.kind) && state.chartSlots[z.slotIdx]) {
+      } else if (!['filter', 'text', 'panel', 'image', 'slicers', 'header'].includes(z.kind) && state.chartSlots[z.slotIdx]) {
         state.chartSlots[z.slotIdx].sub = z.customSub;
       }
+    } else if (prop === 'showLogo' || prop === 'showNav' || prop === 'showFilter') {
+      z[prop] = Boolean(val);
+    } else if (prop === 'filterLabel') {
+      z.filterLabel = String(val || 'Filters').slice(0, 20);
     } else if (prop === 'kind') {
       z.kind = val;
       z.isHero = val === 'kpi-hero';
-      if (!['kpi', 'kpi-hero', 'filter', 'text', 'panel', 'image', 'slicers'].includes(val) && state.chartSlots[z.slotIdx]) {
+      if (!['kpi', 'kpi-hero', 'filter', 'text', 'panel', 'image', 'slicers', 'header'].includes(val) && state.chartSlots[z.slotIdx]) {
         state.chartSlots[z.slotIdx].kind = val;
         state.chartSlotsCustom = true;
       }
@@ -728,16 +930,271 @@ function resetSelectedZoneStyle() {
   showToast('Reset selected element(s) to page defaults');
 }
 
+/* ==================== EDITABLE HEADER & LIVE MULTI-PAGE NAV RENDERER ==================== */
+function _proContrastInk(hex) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(String(hex || ''))) return '#FFFFFF';
+  return (typeof relLuminance === 'function' ? relLuminance(hex) : 0.2) > 0.42 ? '#0F172A' : '#FFFFFF';
+}
+
+function renderProHeaderSVG(z, ctx, idx = 0) {
+  const { pal, isDark, uid, st, ink, sub, surf, border, rp, shAttr } = ctx;
+  const tpl = ctx.tpl || TEMPLATES[state.tplIndex] || TEMPLATES[0];
+  const copy = ctx.copy || getCopyForTemplate(tpl);
+  const hMeta = (typeof HEADER_ZONE_META !== 'undefined' && HEADER_ZONE_META[tpl.id])
+    ? HEADER_ZONE_META[tpl.id]
+    : { cardSurface: true, onBrand: false, showLogo: true, showFilter: true };
+
+  const s = z.style || {};
+  const x = Math.round(z.x), y = Math.round(z.y), w = Math.round(z.w), h = Math.round(z.h);
+  const effR = (s.radius !== undefined && s.radius >= 0) ? clamp(Number(s.radius), 0, 32) : rad(14, state.radius, 20);
+  const fillOp = (s.opacity !== undefined ? clamp(Number(s.opacity), 0, 100) : 100) / 100;
+  const fontAttr = s.font ? ` font-family="${escXml(s.font)}, Segoe UI, sans-serif"` : '';
+  const shadowFilter = s.shadow === false ? '' : (s.shadow === true ? ` filter="url(#${uid}sh)"` : shAttr);
+
+  const hasCustomFill = Boolean(s.fill);
+  const drawCardShell = hasCustomFill || Boolean(s.outlineOnly) || Boolean(s.glass) || Boolean(s.outlineColor) || (s.stripSide && s.stripSide !== 'none') || Boolean(hMeta.cardSurface);
+  const useOnBrand = Boolean(hMeta.onBrand) && !hasCustomFill && !s.glass;
+  const surfaceIsDark = hasCustomFill
+    ? ((typeof relLuminance === 'function' ? relLuminance(s.fill) : 0.2) < 0.34)
+    : (useOnBrand ? _proContrastInk(pal.brand) === '#FFFFFF' : isDark);
+
+  const hdrInk = s.textColor || (useOnBrand ? pal.inkOnBrand : (hasCustomFill ? (surfaceIsDark ? '#F8FAFC' : '#0F172A') : ink));
+  const hdrSub = s.subtitleColor || (useOnBrand ? pal.inkOnBrand : (hasCustomFill ? (surfaceIsDark ? '#CBD5E1' : '#475569') : sub));
+
+  let extraDefs = '';
+  const baseFill = s.outlineOnly
+    ? 'none'
+    : (s.fill ? s.fill : (s.glass ? `url(#${uid}proGlassSheen)` : (st === 'glass' ? `url(#${uid}pane)` : surf)));
+  const baseFillOp = s.outlineOnly ? 0 : (s.glass && !s.fill ? 1 : fillOp);
+  const strokeCol = s.outlineColor || (s.outlineOnly ? pal.brand : (st === 'glass' && !s.outlineColor ? `url(#${uid}rim)` : border));
+  const strokeW = s.outlineWidth ? clamp(Number(s.outlineWidth), 1, 12) : (s.outlineOnly ? 2 : 1.15);
+
+  let stripSvg = '';
+  if (s.stripSide && s.stripSide !== 'none') {
+    const sw = clamp(Number(s.stripWidth) || 4, 2, 16);
+    const sc = s.stripColor || pal.brand;
+    const clipId = `${uid}hdrStrip_${idx}`;
+    extraDefs += `\n    <clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${effR}"/></clipPath>`;
+    let sr = '';
+    if (s.stripSide === 'left')   sr = `<rect x="${x}" y="${y}" width="${sw}" height="${h}" fill="${sc}"/>`;
+    if (s.stripSide === 'right')  sr = `<rect x="${x + w - sw}" y="${y}" width="${sw}" height="${h}" fill="${sc}"/>`;
+    if (s.stripSide === 'top')    sr = `<rect x="${x}" y="${y}" width="${w}" height="${sw}" fill="${sc}"/>`;
+    if (s.stripSide === 'bottom') sr = `<rect x="${x}" y="${y + h - sw}" width="${w}" height="${sw}" fill="${sc}"/>`;
+    stripSvg = `\n      <g clip-path="url(#${clipId})">${sr}</g>`;
+  }
+
+  const glassEdge = drawCardShell && (s.glass || st === 'glass') && !s.outlineOnly
+    ? `\n      <line x1="${x + effR}" y1="${y + 1}" x2="${x + w - effR}" y2="${y + 1}" stroke="#FFFFFF" stroke-opacity="${surfaceIsDark ? '0.26' : '0.86'}" stroke-width="1.15"/>`
+    : '';
+
+  const padX = drawCardShell ? 16 : 6;
+  const showLogo = z.showLogo !== undefined ? Boolean(z.showLogo) : Boolean(hMeta.showLogo);
+  const showNav = z.showNav !== false;
+  const showFilter = (z.showFilter !== undefined ? Boolean(z.showFilter) : Boolean(hMeta.showFilter)) && w >= 480;
+  const ctrlH = clamp(h - 22, 26, 36);
+  const ctrlY = Math.round(y + (h - ctrlH) / 2);
+  const pillR = Math.min(rp, Math.floor(ctrlH / 2));
+
+  // Right controls layout: Filters button + Page Navigation Tabs
+  let rightCursor = x + w - padX;
+  let filterBody = '';
+  let filterLabelSvg = '';
+  if (showFilter) {
+    const fLbl = (z.filterLabel && z.filterLabel.trim()) ? z.filterLabel.trim() : 'Filters';
+    const fw = clamp(Math.round(46 + fLbl.length * 6.5), 82, 128);
+    const fx = rightCursor - fw;
+    const fFill = s.filterBg || (useOnBrand
+      ? 'rgba(255,255,255,0.16)'
+      : (st === 'glass' ? (surfaceIsDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.72)') : (surfaceIsDark ? 'rgba(255,255,255,0.07)' : surf)));
+    const fStroke = useOnBrand
+      ? 'rgba(255,255,255,0.28)'
+      : (st === 'glass' ? (surfaceIsDark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.92)') : border);
+    const fInk = s.filterBg ? _proContrastInk(s.filterBg) : hdrInk;
+    const fIconCol = s.filterBg ? fInk : (useOnBrand ? pal.inkOnBrand : pal.brandText);
+    filterBody = `\n      <g id="Pro_Header_Filter_${idx}">
+        <rect x="${fx}" y="${ctrlY}" width="${fw}" height="${ctrlH}" rx="${pillR}" fill="${fFill}" stroke="${fStroke}" stroke-width="1"/>
+        ${renderIconAt('conversion', fx + fw - 18, ctrlY + ctrlH / 2, 13.5, fIconCol, 1.55)}
+      </g>`;
+    filterLabelSvg = `\n    <text x="${fx + 14}" y="${ctrlY + ctrlH / 2 + 4}"${fontAttr} font-size="11.2" font-weight="600" fill="${fInk}">${escXml(clipTxt(fLbl, 14))}</text>`;
+    rightCursor = fx - 10;
+  }
+
+  let navBody = '';
+  let navLabelsSvg = '';
+  const navHitboxes = [];
+  if (showNav && w >= 360) {
+    const tabs = getHeaderNavTabs();
+    const rawWidths = tabs.map(t => clamp(Math.round(t.label.length * 6.9 + 28), 64, 118));
+    const rawSum = rawWidths.reduce((a, b) => a + b, 0) + 8;
+    const maxNavW = Math.max(120, Math.min(rawSum, Math.round(w * 0.50)));
+    const scale = rawSum > maxNavW ? ((maxNavW - 8) / Math.max(1, rawSum - 8)) : 1;
+    const widths = rawWidths.map(tw => Math.max(46, Math.round(tw * scale)));
+    const navW = widths.reduce((a, b) => a + b, 0) + 8;
+    const navX = rightCursor - navW;
+    const trackFill = s.navTrackFill || (useOnBrand
+      ? 'rgba(255,255,255,0.14)'
+      : (st === 'glass' ? (surfaceIsDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.54)') : (surfaceIsDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.05)')));
+    const trackStroke = useOnBrand
+      ? 'rgba(255,255,255,0.24)'
+      : (st === 'glass' ? (surfaceIsDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.86)') : border);
+    const trackIsDark = s.navTrackFill
+      ? ((typeof relLuminance === 'function' ? relLuminance(s.navTrackFill) : 0.2) < 0.34)
+      : surfaceIsDark;
+    const defInactiveInk = s.inactiveTabText || (useOnBrand ? pal.inkOnBrand : (trackIsDark ? '#CBD5E1' : '#475569'));
+
+    const pillRects = [];
+    let tx = navX + 4;
+    tabs.forEach((t, ti) => {
+      const tw = widths[ti];
+      const activeCol = t.color || s.activeTabBg || pal.brand;
+      const activeTxt = s.activeTabText || _proContrastInk(activeCol);
+      const maxCh = Math.max(5, Math.floor((tw - 14) / 6.3));
+      const cleanLbl = clipTxt(t.label, maxCh);
+      if (t.active) {
+        pillRects.push(`        <rect id="Pro_Nav_Active_${ti}" x="${tx}" y="${ctrlY + 3}" width="${tw}" height="${ctrlH - 6}" rx="${Math.max(4, pillR - 2)}" fill="${activeCol}"/>`);
+        navLabelsSvg += `\n    <text x="${(tx + tw / 2).toFixed(1)}" y="${(ctrlY + ctrlH / 2 + 4).toFixed(1)}" text-anchor="middle"${fontAttr} font-size="11" font-weight="700" fill="${activeTxt}">${escXml(cleanLbl)}</text>`;
+      } else {
+        if (t.color) {
+          pillRects.push(`        <circle cx="${(tx + 9).toFixed(1)}" cy="${(ctrlY + ctrlH / 2).toFixed(1)}" r="3" fill="${t.color}"/>`);
+        }
+        navLabelsSvg += `\n    <text x="${(tx + tw / 2 + (t.color ? 4 : 0)).toFixed(1)}" y="${(ctrlY + ctrlH / 2 + 4).toFixed(1)}" text-anchor="middle"${fontAttr} font-size="11" font-weight="500" fill="${defInactiveInk}" fill-opacity="${useOnBrand ? '0.84' : '1'}">${escXml(cleanLbl)}</text>`;
+      }
+      if (t.pageIdx >= 0) {
+        navHitboxes.push({ x: tx, y: ctrlY + 2, w: tw, h: ctrlH - 4, pageIdx: t.pageIdx, label: t.label, active: t.active });
+      }
+      tx += tw;
+    });
+
+    navBody = `\n      <g id="Pro_Header_Nav_${idx}">
+        <rect x="${navX}" y="${ctrlY}" width="${navW}" height="${ctrlH}" rx="${pillR}" fill="${trackFill}" stroke="${trackStroke}" stroke-width="1"/>
+${pillRects.join('\n')}
+      </g>`;
+    rightCursor = navX - 14;
+  }
+
+  // Left side: Logo + Title & Subtitle
+  let logoBody = '';
+  let textStartX = x + padX;
+  if (showLogo) {
+    const lSize = clamp(h - 24, 24, 38);
+    const lx = x + padX;
+    const ly = Math.round(y + (h - lSize) / 2);
+    const lr = Math.min(rp, 10);
+    if (state.companyLogo && state.companyLogo.svg) {
+      const aspect = clamp(Number(state.companyLogo.aspect) || 1, 0.5, 3.2);
+      const lw = Math.min(Math.round(w * 0.22), Math.round(lSize * aspect));
+      const cleanInner = String(state.companyLogo.svg).replace(/<script[\s\S]*?<\/script>/gi, '');
+      const b64 = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cleanInner)}`;
+      logoBody = `\n      <g id="Pro_Header_Logo_${idx}">
+        <image x="${lx}" y="${ly}" width="${lw}" height="${lSize}" href="${b64}" preserveAspectRatio="xMinYMid meet"/>
+      </g>`;
+      textStartX = lx + lw + 12;
+    } else {
+      const cx = lx + lSize / 2, cy = ly + lSize / 2;
+      logoBody = `\n      <g id="Pro_Header_Logo_${idx}">
+        <rect x="${lx}" y="${ly}" width="${lSize}" height="${lSize}" rx="${lr}" fill="${useOnBrand ? 'rgba(255,255,255,0.18)' : `url(#${uid}proHeroGrad)`}" ${useOnBrand ? 'stroke="rgba(255,255,255,0.34)" stroke-width="1"' : ''}/>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(lSize * 0.22).toFixed(1)}" stroke="${pal.inkOnBrand}" stroke-width="2" fill="none"/>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(lSize * 0.08).toFixed(1)}" fill="${pal.inkOnBrand}"/>
+      </g>`;
+      textStartX = lx + lSize + 12;
+    }
+  }
+
+  const availTitleW = Math.max(80, rightCursor - textStartX);
+  const titleFs = s.fontSize ? clamp(Number(s.fontSize), 10, 36) : (h < 48 ? 13.5 : 15.5);
+  const titleFw = s.bold === false ? 500 : 700;
+  const rawTitle = (z.customLabel && z.customLabel.trim()) ? z.customLabel.trim() : copy.title;
+  const rawSub = (z.customSub && z.customSub.trim()) ? z.customSub.trim() : `${copy.brand.toUpperCase()}  •  ${copy.period.toUpperCase()}`;
+  const cleanTitle = clipTxt(rawTitle, Math.max(8, Math.floor(availTitleW / (titleFs * 0.56))));
+  const cleanSub = clipTxt(rawSub, Math.max(10, Math.floor(availTitleW / 5.7)));
+  const showSubLine = h >= 44 && cleanSub.length > 0;
+  const titleY = showSubLine ? Math.round(y + h * 0.44 + 1) : Math.round(y + h * 0.5 + titleFs * 0.34);
+  const subY = Math.round(y + h * 0.72 + 2);
+
+  const surfaceRect = drawCardShell
+    ? `      <rect id="Pro_Header_Surface_${idx}"${hasCustomFill ? ' data-pro-fill="1"' : ''} x="${x}" y="${y}" width="${w}" height="${h}" rx="${effR}" fill="${baseFill}" fill-opacity="${baseFillOp}" stroke="${strokeCol}" stroke-width="${strokeW}"/>${glassEdge}${stripSvg}`
+    : '';
+
+  const body = `    <g id="Pro_Header_${idx}"${drawCardShell ? shadowFilter : ''}>
+${surfaceRect}${logoBody}${navBody}${filterBody}
+    </g>`;
+
+  const labels = `    <text id="Pro_Header_Title_${idx}" x="${textStartX}" y="${titleY}"${fontAttr} font-size="${titleFs}" font-weight="${titleFw}" fill="${hdrInk}">${escXml(cleanTitle)}</text>${showSubLine ? `
+    <text id="Pro_Header_Sub_${idx}" x="${textStartX}" y="${subY}"${fontAttr} font-size="9.5" font-weight="600" fill="${hdrSub}" fill-opacity="${useOnBrand ? '0.82' : '1'}" letter-spacing="0.45">${escXml(cleanSub)}</text>` : ''}${navLabelsSvg}${filterLabelSvg}`;
+
+  window.__lastCanvasNavTabs = navHitboxes;
+
+  return {
+    extraDefs,
+    body,
+    labels,
+    zone: { x, y, w, h, kind: 'header', label: 'HEADER BAR', _ffId: z.id || null }
+  };
+}
+
+function renderLiveTemplateHeaderSVG(tpl, res, ctx) {
+  const hMeta = (typeof HEADER_ZONE_META !== 'undefined') ? HEADER_ZONE_META[tpl.id] : null;
+  if (!hMeta) return res;
+  const { pal, isDark, uid, radius, showLabels, copy } = ctx;
+  const meta = CANVAS_ARCH_META[tpl.id] || { style: 'bento' };
+  const st = meta.style;
+  const ink = isDark ? '#F8FAFC' : '#0F172A';
+  const sub = isDark ? '#94A3B8' : '#64748B';
+  const surf = isDark ? '#121822' : '#FFFFFF';
+  const border = isDark ? '#20293D' : '#E3E8EF';
+  const rp = rad(9, radius, 12);
+  const shAttr = ` filter="url(#${uid}sh)"`;
+
+  const pages = ensureCanvasPages();
+  const activePage = pages[state.activePageIdx];
+  const ov = activePage && activePage.headerOverride;
+  const z = (ov && (!ov._tplId || ov._tplId === tpl.id)) ? _proClone(ov) : buildDefaultHeaderZone(tpl.id);
+  const hdrOut = renderProHeaderSVG(z, { pal, isDark, uid, st, ink, sub, surf, border, rp, shAttr, tpl, copy }, 0);
+
+  let nextBody = removeSvgGroupById(res.body, hMeta.groupId);
+  const bgClose = nextBody.indexOf('</g>');
+  if (bgClose >= 0) {
+    nextBody = nextBody.slice(0, bgClose + 4) + `\n\n  <g id="02_Live_Header">\n${hdrOut.body}\n  </g>` + nextBody.slice(bgClose + 4);
+  } else {
+    nextBody = `  <g id="02_Live_Header">\n${hdrOut.body}\n  </g>\n` + nextBody;
+  }
+
+  let nextDefs = res.defs;
+  let addDefs = hdrOut.extraDefs || '';
+  if (!nextDefs.includes(`${uid}proHeroGrad`)) {
+    addDefs += `\n    <linearGradient id="${uid}proHeroGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.brand}"/><stop offset="100%" stop-color="${pal.brand2}"/></linearGradient>`;
+  }
+  if (!nextDefs.includes(`${uid}proGlassSheen`)) {
+    addDefs += `\n    <linearGradient id="${uid}proGlassSheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="${isDark ? '0.16' : '0.68'}"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="${isDark ? '0.03' : '0.24'}"/></linearGradient>`;
+  }
+  if (addDefs) nextDefs = nextDefs.replace('</defs>', `${addDefs}\n  </defs>`);
+
+  const m = (res.labels || '').match(/<g id="06_Optional_Labels"[^>]*>([\s\S]*?)<\/g>/);
+  const strippedInner = m ? stripSvgLabelsInBox(m[1], hMeta.labelBox) : '';
+  const nextLabels = wrapLabelsGroup(showLabels, `${strippedInner}\n${hdrOut.labels}`);
+
+  return Object.assign({}, res, { defs: nextDefs, body: nextBody, labels: nextLabels });
+}
+
 /* ==================== PRO SVG RENDERER FOR FREEFORM ELEMENTS ==================== */
 function renderAllProFreeformZonesSVG(customZones, ctx) {
   const { pal, isDark, uid, st, ink, sub, surf, border, divLine, heroDiv, rc, rp, shAttr, kpis, cSlots } = ctx;
   const bodyParts = [];
   const labelParts = [];
   const zonesOut = [];
+  window.__lastCanvasNavTabs = [];
   let extraDefs = `\n    <linearGradient id="${uid}proHeroGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.brand}"/><stop offset="100%" stop-color="${pal.brand2}"/></linearGradient>`;
   extraDefs += `\n    <linearGradient id="${uid}proGlassSheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="${isDark ? '0.16' : '0.68'}"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="${isDark ? '0.03' : '0.24'}"/></linearGradient>`;
 
   customZones.forEach((z, idx) => {
+    if (z.kind === 'header') {
+      const hOut = renderProHeaderSVG(z, ctx, idx);
+      if (hOut.extraDefs) extraDefs += hOut.extraDefs;
+      bodyParts.push(hOut.body);
+      labelParts.push(hOut.labels);
+      zonesOut.push(hOut.zone);
+      return;
+    }
     const s = z.style || {};
     const x = Math.round(z.x), y = Math.round(z.y), w = Math.round(z.w), h = Math.round(z.h);
     const effR = (s.radius !== undefined && s.radius >= 0) ? clamp(Number(s.radius), 0, 32) : rc;
@@ -931,7 +1388,7 @@ function renderCanvasHotspots(tpl, zones) {
         : '';
       const svgLock = '<svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6"/></svg>';
       const svgUnlock = '<svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.6-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-      return `<div class="freeform-box ${isKpi ? 'is-kpi' : ''} ${sel ? 'selected' : ''} ${z.locked ? 'is-locked' : ''}" data-zone-id="${z.id}" style="left:${pctX(z.x)};top:${pctY(z.y)};width:${pctX(z.w)};height:${pctY(z.h)};">
+      return `<div class="freeform-box ${isKpi ? 'is-kpi' : ''} ${z.kind === 'header' ? 'is-header' : ''} ${sel ? 'selected' : ''} ${z.locked ? 'is-locked' : ''}" data-zone-id="${z.id}" style="left:${pctX(z.x)};top:${pctY(z.y)};width:${pctX(z.w)};height:${pctY(z.h)};">
         <div class="freeform-bar">
           <span class="freeform-meta" id="ffMeta_${z.id}">${z.locked ? '[L] ' : ''}${tag} · ${z.w}×${z.h}</span>
           <span class="freeform-acts">
@@ -948,23 +1405,35 @@ function renderCanvasHotspots(tpl, zones) {
     return;
   }
 
-  // Normal Preview Mode Hotspots (single click opens copy editor; double-click enters full Pro Edit Mode!)
+  // Normal Preview Mode Hotspots (single click opens copy/header editor; clicking a Page Tab switches page!)
   let kpiIdx = 0, chIdx = 0;
   const items = [];
+  const hdrZoneExisting = Array.isArray(state.customZones) ? state.customZones.find(q => q.kind === 'header') : null;
+  const hMeta = (typeof HEADER_ZONE_META !== 'undefined' && HEADER_ZONE_META[tpl.id]) ? HEADER_ZONE_META[tpl.id] : null;
+  if (!state.customHeaderRemoved && (hdrZoneExisting || hMeta)) {
+    const hb = hdrZoneExisting || { x: hMeta.x, y: hMeta.y, w: Math.min(hMeta.w, dim.vbW - hMeta.x - 20), h: hMeta.h };
+    items.push(`<button type="button" class="canvas-hotspot" style="left:${pctX(hb.x)};top:${pctY(hb.y)};width:${pctX(hb.w)};height:${pctY(hb.h)};" onclick="selectOrCreateHeaderZone()" aria-label="Edit Header Bar and Page Tabs"><span class="canvas-hotspot-tag">Edit Header &amp; Page Tabs</span></button>`);
+  }
   const logoSlot = COMPANY_LOGO_SLOTS[tpl.id];
-  if (logoSlot) {
+  if (logoSlot && !hdrZoneExisting && !(Array.isArray(state.canvasPages) && state.canvasPages.length >= 2)) {
     const isWide = Boolean(state.companyLogo && state.companyLogo.svg && state.companyLogo.aspect > 1.45);
     const lb = (logoSlot.wideBox && isWide) ? logoSlot.wideBox : logoSlot;
     const lw = (isWide && !logoSlot.wideBox && logoSlot.maxWideW) ? Math.min(logoSlot.maxWideW, Math.round(logoSlot.h * Math.min(state.companyLogo.aspect, 3.4))) : lb.w;
-    items.push(`<button type="button" class="canvas-hotspot" style="left:${pctX(lb.x)};top:${pctY(lb.y)};width:${pctX(lw)};height:${pctY(lb.h)};" onclick="jumpToCompanyLogoUpload()" aria-label="Edit Company SVG Logo"><span class="canvas-hotspot-tag">Edit Logo</span></button>`);
+    items.push(`<button type="button" class="canvas-hotspot" style="left:${pctX(lb.x)};top:${pctY(lb.y)};width:${pctX(lw)};height:${pctY(lb.h)};z-index:5;" onclick="jumpToCompanyLogoUpload()" aria-label="Edit Company SVG Logo"><span class="canvas-hotspot-tag">Edit Logo</span></button>`);
+  }
+  if (Array.isArray(window.__lastCanvasNavTabs) && window.__lastCanvasNavTabs.length >= 2) {
+    window.__lastCanvasNavTabs.forEach(nt => {
+      items.push(`<button type="button" class="canvas-nav-hotspot" style="left:${pctX(nt.x)};top:${pctY(nt.y)};width:${pctX(nt.w)};height:${pctY(nt.h)};" onclick="event.stopPropagation();switchCanvasPage(${nt.pageIdx})" aria-label="Switch to ${escXml(nt.label)}" title="Switch to ${escXml(nt.label)}"></button>`);
+    });
   }
   for (const z of (zones || [])) {
+    if (z.kind === 'header' || z.kind === 'slicers') continue;
     if (z.kind === 'kpi' || z.kind === 'kpi-hero') {
       const idx = z.slotIdx !== undefined ? z.slotIdx : kpiIdx++;
       if (idx < state.kpiSlots.length) {
         items.push(`<button type="button" class="canvas-hotspot" style="left:${pctX(z.x)};top:${pctY(z.y)};width:${pctX(z.w)};height:${pctY(z.h)};" onclick="editCanvasZone('kpi', ${idx})" ondblclick="enterEditAndSelectZone('${z._ffId || ''}', 'kpi', ${idx})" aria-label="Edit KPI 0${idx + 1}"><span class="canvas-hotspot-tag">Click: Copy · Dbl-click: Resize</span></button>`);
       }
-    } else if (z.kind !== 'slicers') {
+    } else {
       const idx = z.slotIdx !== undefined ? z.slotIdx : chIdx++;
       if (idx < state.chartSlots.length) {
         items.push(`<button type="button" class="canvas-hotspot" style="left:${pctX(z.x)};top:${pctY(z.y)};width:${pctX(z.w)};height:${pctY(z.h)};" onclick="editCanvasZone('chart', ${idx})" ondblclick="enterEditAndSelectZone('${z._ffId || ''}', 'chart', ${idx})" aria-label="Edit Chart 0${idx + 1}"><span class="canvas-hotspot-tag">Click: Copy · Dbl-click: Resize</span></button>`);
@@ -1193,8 +1662,8 @@ function bindProFreeformHandlers(host) {
         const snapVal = (v) => snap > 1 ? Math.round(v / snap) * snap : Math.round(v);
 
         if (resizeDir) {
-          const minW = z.kind === 'text' ? 80 : 100;
-          const minH = z.kind === 'text' || z.kind === 'filter' ? 36 : 64;
+          const minW = z.kind === 'header' ? 240 : (z.kind === 'text' ? 80 : 100);
+          const minH = z.kind === 'header' ? 38 : (z.kind === 'text' || z.kind === 'filter' ? 36 : 64);
           let nx = orig.x, ny = orig.y, nw = orig.w, nh = orig.h;
           if (resizeDir.includes('e')) nw = clamp(snapVal(orig.w + dx), minW, dim.vbW - orig.x);
           if (resizeDir.includes('s')) nh = clamp(snapVal(orig.h + dy), minH, dim.vbH - orig.y);
@@ -1339,9 +1808,12 @@ function renderProCanvasUI() {
 
   if (primary) {
     const s = _ensureZoneStyle(primary);
+    const isHeader = primary.kind === 'header';
     const isKpi = primary.kind === 'kpi' || primary.kind === 'kpi-hero';
     const isText = primary.kind === 'text';
     const isImage = primary.kind === 'image';
+    const tplCur = TEMPLATES[state.tplIndex] || TEMPLATES[0];
+    const copyCur = getCopyForTemplate(tplCur);
 
     // Accordion A: Position & Size (Open by default when editing an item!)
     html += `<details class="brand-accordion" open>
@@ -1372,70 +1844,164 @@ function renderProCanvasUI() {
       </div>
     </details>`;
 
-    // Accordion B: Content & Element Type (Open)
-    html += `<details class="brand-accordion" open>
-      <summary class="brand-acc-summary">
-        <span class="brand-acc-title">Content &amp; Type</span>
-        <span class="brand-acc-right"><span class="brand-acc-meta">Dbl-click on canvas</span></span>
-      </summary>
-      <div class="brand-acc-body" style="gap:10px;">
-        ${!isImage ? `<div class="field">
-          <label for="proItemLabelIn">Title / Label</label>
-          <input id="proItemLabelIn" type="text" class="text-input" value="${escXml(_zoneDisplayName(primary))}" oninput="updateSelectedZoneProp('customLabel', this.value)" />
-        </div>` : ''}
-        ${!isImage && !isText && !primary.kind.includes('panel') ? `<div class="field">
-          <label for="proItemSubIn">Subtitle / Caption</label>
-          <input id="proItemSubIn" type="text" class="text-input" value="${escXml(primary.customSub || (isKpi ? (state.kpiSlots[primary.slotIdx]?.sub || '') : (state.chartSlots[primary.slotIdx]?.sub || '')))}" oninput="updateSelectedZoneProp('customSub', this.value)" />
-        </div>` : ''}
-        ${isImage ? `<div class="field">
-          <label for="proImgFitSel">Image Fit</label>
-          <select id="proImgFitSel" class="select-input" onchange="updateSelectedZoneProp('imgFit', this.value)">
-            <option value="contain" ${primary.imgFit !== 'cover' ? 'selected' : ''}>Contain (Keep full logo)</option>
-            <option value="cover" ${primary.imgFit === 'cover' ? 'selected' : ''}>Cover (Fill box)</option>
-          </select>
-        </div>` : `<div class="field">
-          <label for="proItemKindSel">Element Role</label>
-          <select id="proItemKindSel" class="select-input" onchange="updateSelectedZoneProp('kind', this.value)">
-            <option value="kpi" ${primary.kind === 'kpi' ? 'selected' : ''}>KPI Card</option>
-            <option value="kpi-hero" ${primary.kind === 'kpi-hero' ? 'selected' : ''}>KPI Hero Card</option>
-            <option value="trend" ${primary.kind === 'trend' ? 'selected' : ''}>Chart · Line / Trend</option>
-            <option value="bars" ${primary.kind === 'bars' ? 'selected' : ''}>Chart · Bar / Column</option>
-            <option value="donut" ${primary.kind === 'donut' ? 'selected' : ''}>Chart · Donut / Share</option>
-            <option value="variance" ${primary.kind === 'variance' ? 'selected' : ''}>Chart · Variance / Waterfall</option>
-            <option value="gauge" ${primary.kind === 'gauge' ? 'selected' : ''}>Chart · Target Gauge</option>
-            <option value="insights" ${primary.kind === 'insights' ? 'selected' : ''}>Chart · Executive Insights</option>
-            <option value="table" ${primary.kind === 'table' ? 'selected' : ''}>Data Table</option>
-            <option value="filter" ${primary.kind === 'filter' ? 'selected' : ''}>Filter / Slicer Box</option>
-            <option value="text" ${primary.kind === 'text' ? 'selected' : ''}>Standalone Text</option>
-            <option value="panel" ${primary.kind === 'panel' ? 'selected' : ''}>Side / Accent Panel</option>
-          </select>
-        </div>`}
-      </div>
-    </details>`;
+    if (isHeader) {
+      const pages = ensureCanvasPages();
+      const hdrSubVal = (primary.customSub && primary.customSub.trim())
+        ? primary.customSub
+        : `${copyCur.brand.toUpperCase()}  •  ${copyCur.period.toUpperCase()}`;
 
-    // Accordion C: Appearance & Styling (Collapsible for zero clutter!)
-    html += `<details class="brand-accordion">
+      // Accordion B (Header): Title, Subtitle & Visibility Toggles
+      html += `<details class="brand-accordion" open>
+        <summary class="brand-acc-summary">
+          <span class="brand-acc-title">Header Content</span>
+          <span class="brand-acc-right"><span class="brand-acc-meta">Dbl-click on canvas</span></span>
+        </summary>
+        <div class="brand-acc-body" style="gap:10px;">
+          <div class="field">
+            <label for="proItemLabelIn">Dashboard Title</label>
+            <input id="proItemLabelIn" type="text" class="text-input" value="${escXml(_zoneDisplayName(primary))}" oninput="updateSelectedZoneProp('customLabel', this.value)" />
+          </div>
+          <div class="field">
+            <label for="proItemSubIn">Subtitle / Brand Line</label>
+            <input id="proItemSubIn" type="text" class="text-input" value="${escXml(hdrSubVal)}" oninput="updateSelectedZoneProp('customSub', this.value)" />
+          </div>
+          <div class="pro-toggle-row">
+            <label class="pro-chk"><input type="checkbox" ${primary.showLogo !== false ? 'checked' : ''} onchange="updateSelectedZoneProp('showLogo', this.checked)" /><span>Logo</span></label>
+            <label class="pro-chk"><input type="checkbox" ${primary.showNav !== false ? 'checked' : ''} onchange="updateSelectedZoneProp('showNav', this.checked)" /><span>Page Tabs</span></label>
+            <label class="pro-chk"><input type="checkbox" ${primary.showFilter !== false ? 'checked' : ''} onchange="updateSelectedZoneProp('showFilter', this.checked)" /><span>Filters</span></label>
+          </div>
+          ${primary.showFilter !== false ? `<div class="field">
+            <label for="proFilterLblIn">Filters Button Text</label>
+            <input id="proFilterLblIn" type="text" class="text-input" maxlength="20" value="${escXml(primary.filterLabel || 'Filters')}" oninput="updateSelectedZoneProp('filterLabel', this.value)" />
+          </div>` : ''}
+        </div>
+      </details>`;
+
+      // Accordion B2 (Header): Live Multi-Page Navigation Tabs & Per-Page Coloring
+      html += `<details class="brand-accordion" open>
+        <summary class="brand-acc-summary">
+          <span class="brand-acc-title">Page Tabs &amp; Colors</span>
+          <span class="brand-acc-right"><span class="brand-acc-meta">${pages.length} ${pages.length === 1 ? 'page' : 'pages'}</span></span>
+        </summary>
+        <div class="brand-acc-body" style="gap:8px;">
+          <div class="pro-pages-list">
+            ${pages.map((pg, pi) => {
+              const isAct = pi === state.activePageIdx;
+              const colVal = pg.tabColor || s.activeTabBg || state.color;
+              return `<div class="pro-page-row ${isAct ? 'active' : ''}">
+                <button type="button" class="pro-page-dot-btn" onclick="switchCanvasPage(${pi})" aria-label="Switch to ${escXml(pg.name)}" title="Switch to ${escXml(pg.name)}"></button>
+                <input type="text" class="pro-page-name-in" value="${escXml(pg.name)}" maxlength="26" aria-label="Rename page ${pi + 1}" oninput="renameCanvasPage(${pi}, this.value, true)" onchange="renameCanvasPage(${pi}, this.value, false)" />
+                <input type="color" class="pro-page-color-in" value="${colVal}" aria-label="Tab color for ${escXml(pg.name)}" title="Custom tab color for ${escXml(pg.name)}" onchange="setCanvasPageTabColor(${pi}, this.value)" />
+                ${pg.tabColor ? `<button type="button" class="pro-page-mini-x" onclick="setCanvasPageTabColor(${pi}, '')" aria-label="Reset tab color for ${escXml(pg.name)}" title="Use default brand color">↺</button>` : ''}
+                <button type="button" class="pro-page-mini-x" onclick="deleteCanvasPage(${pi})" aria-label="Delete ${escXml(pg.name)}" title="Delete page" ${pages.length <= 1 ? 'disabled' : ''}>×</button>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="pro-action-pair">
+            <button type="button" class="btn btn-sm btn-accent-soft u-flex-1" onclick="addCanvasPage()">+ Add Page ${pages.length + 1}</button>
+            ${pages.length >= 2 ? `<button type="button" class="btn btn-sm" onclick="syncHeaderToAllPages()" title="Apply this Header style &amp; size to all pages">Sync All</button>` : ''}
+          </div>
+        </div>
+      </details>`;
+    } else {
+      // Accordion B (Standard Elements): Content & Element Type (Open)
+      html += `<details class="brand-accordion" open>
+        <summary class="brand-acc-summary">
+          <span class="brand-acc-title">Content &amp; Type</span>
+          <span class="brand-acc-right"><span class="brand-acc-meta">Dbl-click on canvas</span></span>
+        </summary>
+        <div class="brand-acc-body" style="gap:10px;">
+          ${!isImage ? `<div class="field">
+            <label for="proItemLabelIn">Title / Label</label>
+            <input id="proItemLabelIn" type="text" class="text-input" value="${escXml(_zoneDisplayName(primary))}" oninput="updateSelectedZoneProp('customLabel', this.value)" />
+          </div>` : ''}
+          ${!isImage && !isText && !primary.kind.includes('panel') ? `<div class="field">
+            <label for="proItemSubIn">Subtitle / Caption</label>
+            <input id="proItemSubIn" type="text" class="text-input" value="${escXml(primary.customSub || (isKpi ? (state.kpiSlots[primary.slotIdx]?.sub || '') : (state.chartSlots[primary.slotIdx]?.sub || '')))}" oninput="updateSelectedZoneProp('customSub', this.value)" />
+          </div>` : ''}
+          ${isImage ? `<div class="field">
+            <label for="proImgFitSel">Image Fit</label>
+            <select id="proImgFitSel" class="select-input" onchange="updateSelectedZoneProp('imgFit', this.value)">
+              <option value="contain" ${primary.imgFit !== 'cover' ? 'selected' : ''}>Contain (Keep full logo)</option>
+              <option value="cover" ${primary.imgFit === 'cover' ? 'selected' : ''}>Cover (Fill box)</option>
+            </select>
+          </div>` : `<div class="field">
+            <label for="proItemKindSel">Element Role</label>
+            <select id="proItemKindSel" class="select-input" onchange="updateSelectedZoneProp('kind', this.value)">
+              <option value="kpi" ${primary.kind === 'kpi' ? 'selected' : ''}>KPI Card</option>
+              <option value="kpi-hero" ${primary.kind === 'kpi-hero' ? 'selected' : ''}>KPI Hero Card</option>
+              <option value="trend" ${primary.kind === 'trend' ? 'selected' : ''}>Chart · Line / Trend</option>
+              <option value="bars" ${primary.kind === 'bars' ? 'selected' : ''}>Chart · Bar / Column</option>
+              <option value="donut" ${primary.kind === 'donut' ? 'selected' : ''}>Chart · Donut / Share</option>
+              <option value="variance" ${primary.kind === 'variance' ? 'selected' : ''}>Chart · Variance / Waterfall</option>
+              <option value="gauge" ${primary.kind === 'gauge' ? 'selected' : ''}>Chart · Target Gauge</option>
+              <option value="insights" ${primary.kind === 'insights' ? 'selected' : ''}>Chart · Executive Insights</option>
+              <option value="table" ${primary.kind === 'table' ? 'selected' : ''}>Data Table</option>
+              <option value="filter" ${primary.kind === 'filter' ? 'selected' : ''}>Filter / Slicer Box</option>
+              <option value="text" ${primary.kind === 'text' ? 'selected' : ''}>Standalone Text</option>
+              <option value="panel" ${primary.kind === 'panel' ? 'selected' : ''}>Side / Accent Panel</option>
+            </select>
+          </div>`}
+        </div>
+      </details>`;
+    }
+
+    // Accordion C: Appearance & Styling (Open for Header so coloring is 1-click; collapsible for others)
+    html += `<details class="brand-accordion" ${isHeader ? 'open' : ''}>
       <summary class="brand-acc-summary">
         <span class="brand-acc-title">Appearance &amp; Colors</span>
-        <span class="brand-acc-right"><span class="brand-acc-meta">${s.fill || s.stripSide !== 'none' || s.glass ? 'Custom' : 'Default'}</span></span>
+        <span class="brand-acc-right"><span class="brand-acc-meta">${s.fill || s.activeTabBg || s.navTrackFill || s.stripSide !== 'none' || s.glass ? 'Custom' : 'Default'}</span></span>
       </summary>
       <div class="brand-acc-body" style="gap:10px;">
         <div class="pro-style-row">
           <label class="pro-color-pair">
-            <span>Box Fill</span>
+            <span>${isHeader ? 'Header Fill' : 'Box Fill'}</span>
             <div class="pro-color-ctrl">
               <input type="color" value="${s.fill || (state.mode === 'dark' ? '#181e2e' : '#ffffff')}" onchange="updateSelectedZoneStyle('fill', this.value)" aria-label="Box fill color" />
-              ${s.fill ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('fill', '')" title="Reset fill">×</button>` : ''}
+              ${s.fill ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('fill', '')" title="Reset fill" aria-label="Reset fill">×</button>` : ''}
             </div>
           </label>
           ${!isImage ? `<label class="pro-color-pair">
-            <span>Text Color</span>
+            <span>${isHeader ? 'Title Color' : 'Text Color'}</span>
             <div class="pro-color-ctrl">
               <input type="color" value="${s.textColor || (state.mode === 'dark' ? '#eef2f9' : '#111827')}" onchange="updateSelectedZoneStyle('textColor', this.value)" aria-label="Element text color" />
-              ${s.textColor ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('textColor', '')" title="Reset text color">×</button>` : ''}
+              ${s.textColor ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('textColor', '')" title="Reset text color" aria-label="Reset text color">×</button>` : ''}
             </div>
           </label>` : ''}
         </div>
+        ${isHeader ? `
+        <div class="pro-style-row">
+          <label class="pro-color-pair">
+            <span>Active Tab Fill</span>
+            <div class="pro-color-ctrl">
+              <input type="color" value="${s.activeTabBg || state.color}" onchange="updateSelectedZoneStyle('activeTabBg', this.value)" aria-label="Active navigation tab color" />
+              ${s.activeTabBg ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('activeTabBg', '')" title="Reset active tab color" aria-label="Reset active tab color">×</button>` : ''}
+            </div>
+          </label>
+          <label class="pro-color-pair">
+            <span>Nav Bar Fill</span>
+            <div class="pro-color-ctrl">
+              <input type="color" value="${s.navTrackFill || (state.mode === 'dark' ? '#131826' : '#edf1f7')}" onchange="updateSelectedZoneStyle('navTrackFill', this.value)" aria-label="Navigation bar background color" />
+              ${s.navTrackFill ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('navTrackFill', '')" title="Reset nav bar fill" aria-label="Reset nav bar fill">×</button>` : ''}
+            </div>
+          </label>
+        </div>
+        <div class="pro-style-row">
+          <label class="pro-color-pair">
+            <span>Subtitle Color</span>
+            <div class="pro-color-ctrl">
+              <input type="color" value="${s.subtitleColor || (state.mode === 'dark' ? '#94a3b8' : '#64748b')}" onchange="updateSelectedZoneStyle('subtitleColor', this.value)" aria-label="Header subtitle color" />
+              ${s.subtitleColor ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('subtitleColor', '')" title="Reset subtitle color" aria-label="Reset subtitle color">×</button>` : ''}
+            </div>
+          </label>
+          <label class="pro-color-pair">
+            <span>Filters Fill</span>
+            <div class="pro-color-ctrl">
+              <input type="color" value="${s.filterBg || (state.mode === 'dark' ? '#1e273d' : '#ffffff')}" onchange="updateSelectedZoneStyle('filterBg', this.value)" aria-label="Filters button fill color" />
+              ${s.filterBg ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('filterBg', '')" title="Reset filters fill" aria-label="Reset filters fill">×</button>` : ''}
+            </div>
+          </label>
+        </div>` : ''}
         ${!isImage ? `<div class="pro-font-row">
           <select class="select-input" onchange="updateSelectedZoneStyle('font', this.value)" aria-label="Element font family">
             ${PRO_CANVAS_FONTS.map(f => `<option value="${escXml(f.val)}" ${(s.font || '') === f.val ? 'selected' : ''}>${escXml(f.label)}</option>`).join('')}
@@ -1486,17 +2052,18 @@ function renderProCanvasUI() {
   html += `<details class="brand-accordion" ${!primary ? 'open' : ''}>
     <summary class="brand-acc-summary">
       <span class="brand-acc-title">Add Element to Canvas</span>
-      <span class="brand-acc-right"><span class="brand-acc-meta">7 types</span></span>
+      <span class="brand-acc-right"><span class="brand-acc-meta">8 types</span></span>
     </summary>
     <div class="brand-acc-body">
       <div class="pro-insert-tiles">
+        <button type="button" class="pro-insert-tile" onclick="addFreeformZone('header')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="4.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M2 10.5H14M2 13H9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/></svg><span>Header Bar</span></button>
         <button type="button" class="pro-insert-tile" onclick="addFreeformZone('kpi')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 9.5H8.5M5 6.8H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>KPI Card</span></button>
         <button type="button" class="pro-insert-tile" onclick="addFreeformZone('chart')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 12.5V8M6.5 12.5V5M10 12.5V7M13.5 12.5V3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Chart Panel</span></button>
         <button type="button" class="pro-insert-tile" onclick="addFreeformZone('filter')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5L9.5 8V12.5L6.5 13.5V8L2.5 3.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Filter Box</span></button>
         <button type="button" class="pro-insert-tile" onclick="addFreeformZone('table')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M2 6H14M2 9.5H14M6.5 6V13.5" stroke="currentColor" stroke-width="1.3"/></svg><span>Data Table</span></button>
         <button type="button" class="pro-insert-tile" onclick="addFreeformZone('text')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4H13M8 4V12.5M5.5 12.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Text Label</span></button>
         <button type="button" class="pro-insert-tile" onclick="addFreeformZone('panel')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 2.5V13.5" stroke="currentColor" stroke-width="1.4"/></svg><span>Side Panel</span></button>
-        <button type="button" class="pro-insert-tile" onclick="triggerCanvasImageInsert()" style="grid-column:span 2;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><circle cx="5.8" cy="6.5" r="1.2" fill="currentColor"/><path d="M2.5 11.5L6.5 8L9.5 10.5L11.5 8.8L13.8 11.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upload Image / Logo</span></button>
+        <button type="button" class="pro-insert-tile" onclick="triggerCanvasImageInsert()"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><circle cx="5.8" cy="6.5" r="1.2" fill="currentColor"/><path d="M2.5 11.5L6.5 8L9.5 10.5L11.5 8.8L13.8 11.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Image / Logo</span></button>
       </div>
     </div>
   </details>`;
