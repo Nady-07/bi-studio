@@ -686,8 +686,6 @@ function renderPowerQueryWorkbench(pal) {
             <button type="button" class="seg-btn ${viewMode === 'one' ? 'active' : ''}" onclick="setPqViewMode('one')">1 at a Time</button>
             <button type="button" class="seg-btn ${viewMode === 'all' ? 'active' : ''}" onclick="setPqViewMode('all')">All 6</button>
           </div>
-          <button type="button" class="btn btn-sm" onclick="copyPqFullScript()">Copy All 6</button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="closeAndApplyToStudio()">Close &amp; Apply &rarr;</button>
         </div>
       </div>
 
@@ -934,12 +932,8 @@ function renderPowerQueryWorkbench(pal) {
     host.innerHTML = `
       <div class="sql-layer-banner">
         <div>
-          <div class="sql-layer-title">AI POWER QUERY (M) PROMPT</div>
+          <div class="sql-layer-title">AI Power Query (M) Prompt</div>
           <div class="sql-layer-desc">Generates an enterprise M prompt with your Query Mapper params, folding rules, and pasted schema.</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="downloadPqPromptMd()">Export .md</button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="copyPqAiPrompt()">Copy M Prompt</button>
         </div>
       </div>
 
@@ -969,10 +963,7 @@ function renderPowerQueryWorkbench(pal) {
         <div class="code-card" style="display:flex;flex-direction:column;">
           <div class="code-card-head">
             <span class="code-card-title">Assembled AI M Prompt</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span class="sec-meta">${promptTxt.length.toLocaleString()} chars</span>
-              <button type="button" class="btn btn-sm btn-primary" onclick="copyPqAiPrompt()">Copy</button>
-            </div>
+            <span class="sec-meta">${promptTxt.length.toLocaleString()} chars</span>
           </div>
           <textarea id="pqAssembledPrompt" class="prompt-area" readonly style="flex:1;min-height:360px;">${escXml(promptTxt)}</textarea>
         </div>
@@ -987,12 +978,11 @@ function renderPowerQueryWorkbench(pal) {
             <span class="medallion-pill pill-silver">PRE-LOAD GATE</span>
             <span class="sec-meta">${stats.checksDone}/${stats.checksTotal} verified (${pct}%)</span>
           </div>
-          <div class="sql-layer-title">M CODE REVIEW CHECKLIST</div>
+          <div class="sql-layer-title">M Code Review Checklist</div>
           <div class="sql-layer-desc">Run this 11-point enterprise check before clicking <strong>Close &amp; Apply</strong> in Power BI Desktop.</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" onclick="resetPqChecklist()">Clear Checks</button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="closeAndApplyToStudio()">Close &amp; Apply &rarr; Studio</button>
         </div>
       </div>
 

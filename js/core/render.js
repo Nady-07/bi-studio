@@ -439,7 +439,7 @@ function render(opts = {}) {
     if (sp) sp.textContent = state.freeformMode ? 'Done Editing' : 'Edit Canvas';
   }
   const ffRst = document.getElementById('btnFreeformReset');
-  if (ffRst) ffRst.disabled = !(Array.isArray(state.customZones) && state.customZones.length > 0);
+  if (ffRst) ffRst.disabled = !canvasCfg.isCustom;
   const ffMeta = document.getElementById('freeformMeta');
   if (ffMeta) ffMeta.textContent = state.freeformMode ? 'Drag/Resize' : (canvasCfg.hasFreeform ? 'Custom Grid' : 'Snap 16px');
   const c2Pick = document.getElementById('brandColor2Picker');

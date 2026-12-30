@@ -1771,19 +1771,15 @@ function renderDaxWorkbench(pal) {
     if (pane) pane.style.display = state.daxSub === s ? 'block' : 'none';
   });
 
-  // Interactive telemetry strip
+  // Clean non-clickable telemetry strip (avoids 5 duplicate ERD buttons)
   const isLightUi = state.uiTheme === 'light';
-  const scoreCol = audit.score >= 85
-    ? (isLightUi ? '#000000' : '#ffffff')
-    : audit.score >= 65
-      ? (isLightUi ? '#52525b' : '#99b3ad')
-      : (isLightUi ? '#71717a' : '#9797a2');
+  const scoreCol = audit.score >= 85 ? '#10b981' : (audit.score >= 65 ? '#f59e0b' : '#f43f5e');
   document.getElementById('daxStatsStrip').innerHTML = `
-    <button type="button" class="stat-chip stat-chip-btn" onclick="setDaxSub('erd')" title="Inspect tables in Visual ERD"><strong>${model.tables.length}</strong><span>Tables</span></button>
-    <button type="button" class="stat-chip stat-chip-btn" onclick="setDaxSub('erd')" title="Inspect columns in Visual ERD"><strong>${model.columns.length}</strong><span>Cols</span></button>
-    <button type="button" class="stat-chip stat-chip-btn" onclick="setDaxSub('erd')" title="Inspect relationships in Visual ERD"><strong>${model.relationships.length}</strong><span>Rels</span></button>
-    <button type="button" class="stat-chip stat-chip-btn" onclick="setDaxSub(state.daxSub === 'extract' ? 'prompt' : 'extract')" title="View or audit existing measures"><strong>${model.measures.length}</strong><span>Measures</span></button>
-    <button type="button" class="stat-chip stat-chip-btn" onclick="setDaxSub('erd')" title="View automated model health audit"><strong style="color:${scoreCol}">${audit.score}</strong><span>Health</span></button>
+    <span class="stat-chip"><strong>${model.tables.length}</strong><span>Tables</span></span>
+    <span class="stat-chip"><strong>${model.columns.length}</strong><span>Cols</span></span>
+    <span class="stat-chip"><strong>${model.relationships.length}</strong><span>Rels</span></span>
+    <span class="stat-chip"><strong>${model.measures.length}</strong><span>Measures</span></span>
+    <span class="stat-chip"><strong style="color:${scoreCol}">${audit.score}</strong><span>Health</span></span>
   `;
   document.getElementById('daxStatusLine').textContent = state.daxIsSample
     ? `Sample ${state.businessDomain !== 'general' && typeof getActiveBusinessDomain === 'function' ? getActiveBusinessDomain().short : 'Retail'} model loaded — paste your Power BI INFO.VIEW.* outputs anytime.`
@@ -1922,7 +1918,7 @@ function renderDaxWorkbench(pal) {
       <div class="sec-label">Model Health Score</div>
       <div class="score-ring">
         <svg width="104" height="104" viewBox="0 0 104 104" style="position:absolute;inset:0;">
-          <circle cx="52" cy="52" r="${r}" stroke="${isLightUi ? '#e4e4e7' : '#1e2c31'}" stroke-width="8" fill="none"/>
+          <circle cx="52" cy="52" r="${r}" stroke="${isLightUi ? '#e4e9f2' : '#26314c'}" stroke-width="8" fill="none"/>
           <circle cx="52" cy="52" r="${r}" stroke="${scoreCol}" stroke-width="8" stroke-dasharray="${fill.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 52 52)" fill="none"/>
         </svg>
         <span class="score-num" style="color:${scoreCol}">${audit.score}</span>

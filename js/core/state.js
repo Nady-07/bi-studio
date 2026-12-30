@@ -1381,8 +1381,9 @@ function applyCompanyLogoToCanvas(tpl, res, opts) {
       <g${logo.rootAttrs ? ' ' + logo.rootAttrs : ''} fill="${wmInk}" color="${wmInk}">${wmInner}</g>
     </svg>
   </g>`;
-    const g02 = newBody.indexOf('<g id="02_');
-    if (g02 > 0) newBody = newBody.slice(0, g02) + wmMarkup.trimStart() + '\n\n  ' + newBody.slice(g02);
+    let gIns = newBody.indexOf('<g id="02_');
+    if (gIns < 0) gIns = newBody.indexOf('<g id="03_');
+    if (gIns > 0) newBody = newBody.slice(0, gIns) + wmMarkup.trimStart() + '\n\n  ' + newBody.slice(gIns);
   }
 
   // Adjust header labels cleanly for wide company wordmarks or slicer square icon

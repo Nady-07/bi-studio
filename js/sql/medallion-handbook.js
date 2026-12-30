@@ -1096,8 +1096,6 @@ function renderSilverTemplateBody(steps, meta, dialectLbl) {
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <button type="button" class="btn btn-sm btn-accent-soft" onclick="copySqlAiHelperPrompt()">AI Review Prompt</button>
-        <button type="button" class="btn btn-sm" onclick="copySqlLayerScript()">Copy All ${totalSubChecks} Checks</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="downloadSqlLayerScript()">Download .sql</button>
       </div>
     </div>
 
@@ -1335,8 +1333,6 @@ function renderSqlLayerBody() {
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <button type="button" class="btn btn-sm btn-accent-soft" onclick="copySqlAiHelperPrompt()">AI Prompt</button>
-        <button type="button" class="btn btn-sm" onclick="copySqlLayerScript()">Copy All ${steps.length}</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="downloadSqlLayerScript()">Download .sql</button>
       </div>
     </div>
 

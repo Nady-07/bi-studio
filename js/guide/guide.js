@@ -337,7 +337,6 @@ function renderGuideWorkbench() {
     <div class="guide-kpi-wrap">
       <div class="sec-head" style="margin-bottom:10px;">
         <span class="sec-label">${escXml(dom.short)} — Core KPIs &amp; Formulas (${dom.kpis.length})</span>
-        <button type="button" class="btn btn-sm" onclick="copyAllDomainDax()">Copy All DAX (DEFINE)</button>
       </div>
       <div class="dom-kpi-grid">
         ${dom.kpis.map((k, idx) => `

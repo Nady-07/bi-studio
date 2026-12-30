@@ -1499,6 +1499,21 @@
   .csb-tpl-btn { height: 30px; font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 600; color: var(--text-primary); border-color: var(--border-subtle); }
   .csb-chip { height: 32px; padding: 0 10px; font-size: var(--fs-xs); font-weight: 500; }
   .csb-chip:hover { border-color: var(--btn-border-hover); background: var(--btn-bg-hover); }
+  .csb-dim-badge {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-recessed);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
   .csb-edit-cta {
     background: var(--brand-soft);
     border-color: var(--brand-border);
@@ -1508,6 +1523,7 @@
   }
   .csb-edit-cta:hover { background: var(--brand-soft-hover); border-color: var(--brand); }
   .csb-edit-cta.active { background: var(--brand); border-color: var(--brand); color: var(--brand-on); }
+  .csb-edit-cta.active .kbd { background: rgba(255, 255, 255, 0.22); color: #ffffff; border-color: transparent; }
   .hud-btn {
     height: 28px;
     padding: 0 9px;

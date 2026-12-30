@@ -749,6 +749,24 @@ function resetFreeformZones() {
   showToast('Reset back to signature template layout');
 }
 
+function resetAllCanvasLayout() {
+  pushCanvasHistory();
+  state.customZones = null;
+  state.customHeaderRemoved = false;
+  state.freeformMode = false;
+  state.kpiCount = 'auto';
+  state.chartCount = 'auto';
+  state.chartLayout = 'balanced';
+  state.pageSize = '16:9';
+  state.customCanvasW = 1280;
+  state.customCanvasH = 720;
+  const pages = ensureCanvasPages();
+  if (pages[state.activePageIdx]) pages[state.activePageIdx].headerOverride = null;
+  _setSelectedIds([]);
+  render();
+  showToast('Reset canvas size, grid & layout to template default');
+}
+
 function toggleZoneLock(id) {
   const targetIds = id ? [id] : _getSelectedIds();
   if (!targetIds.length || !Array.isArray(state.customZones)) return;
@@ -1076,19 +1094,45 @@ ${pillRects.join('\n')}
   let logoBody = '';
   let textStartX = x + padX;
   if (showLogo) {
-    const lSize = clamp(h - 24, 24, 38);
+    const lSize = clamp(h - 18, 26, 44);
     const lx = x + padX;
     const ly = Math.round(y + (h - lSize) / 2);
     const lr = Math.min(rp, 10);
-    if (state.companyLogo && state.companyLogo.svg) {
-      const aspect = clamp(Number(state.companyLogo.aspect) || 1, 0.5, 3.2);
-      const lw = Math.min(Math.round(w * 0.22), Math.round(lSize * aspect));
-      const cleanInner = String(state.companyLogo.svg).replace(/<script[\s\S]*?<\/script>/gi, '');
-      const b64 = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cleanInner)}`;
+    const logo = state.companyLogo;
+    if (logo && logo.svg) {
+      const frame = logo.frame || 'clean';
+      const sizeMul = logo.size === 'sm' ? 0.80 : (logo.size === 'lg' ? 1.0 : 0.92);
+      const aspect = clamp(Number(logo.aspect) || 1, 0.4, 3.6);
+      const isWide = aspect > 1.45;
+      const boxW = isWide ? clamp(Math.round(lSize * Math.min(aspect, 3.4)), lSize, Math.min(168, Math.round(w * 0.22))) : lSize;
+      const boxH = lSize;
+      let bgRect = '';
+      let padRatio = sizeMul;
+      if (frame === 'badge') {
+        bgRect = `<rect x="${lx}" y="${ly}" width="${boxW}" height="${boxH}" rx="${lr}" fill="${pal.brand}"/>`;
+        padRatio = sizeMul * 0.84;
+      } else if (frame === 'pill') {
+        bgRect = `<rect x="${lx}" y="${ly}" width="${boxW}" height="${boxH}" rx="${lr}" fill="#FFFFFF" fill-opacity="0.96" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>`;
+        padRatio = sizeMul * 0.84;
+      }
+      const innerW = Math.max(12, Math.round(boxW * padRatio * 10) / 10);
+      const innerH = Math.max(12, Math.round(boxH * padRatio * 10) / 10);
+      const innerX = Math.round((lx + (boxW - innerW) / 2) * 10) / 10;
+      const innerY = Math.round((ly + (boxH - innerH) / 2) * 10) / 10;
+      const effMono = frame === 'mono' ? (useOnBrand ? pal.inkOnBrand : (surfaceIsDark ? '#F8FAFC' : '#0F172A')) : null;
+      const effInk = frame === 'pill' ? '#0F172A' : (frame === 'badge' ? pal.inkOnBrand : (useOnBrand ? pal.inkOnBrand : (surfaceIsDark ? '#F8FAFC' : '#0F172A')));
+      const scopedInner = typeof scopeUploadedSvgInner === 'function'
+        ? scopeUploadedSvgInner(logo.svg, `${uid}phl${idx}_`, effMono, effInk)
+        : logo.svg;
+      const rootGAttrs = `${logo.rootAttrs ? ' ' + logo.rootAttrs : ''}${effMono ? ` fill="${effMono}" color="${effMono}"` : ` color="${effInk}"`}`;
+      const vb = logo.viewBox || '0 0 32 32';
       logoBody = `\n      <g id="Pro_Header_Logo_${idx}">
-        <image x="${lx}" y="${ly}" width="${lw}" height="${lSize}" href="${b64}" preserveAspectRatio="xMinYMid meet"/>
+        ${bgRect}
+        <svg x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">
+          <g${rootGAttrs}>${scopedInner}</g>
+        </svg>
       </g>`;
-      textStartX = lx + lw + 12;
+      textStartX = lx + boxW + 12;
     } else {
       const cx = lx + lSize / 2, cy = ly + lSize / 2;
       logoBody = `\n      <g id="Pro_Header_Logo_${idx}">
@@ -1770,11 +1814,18 @@ function renderProCanvasUI() {
 
   let html = '';
 
-  // Top Mode Switch Bar — Clear Primary CTA + Multi-Select
-  html += `<div class="pro-mode-bar">
-    <button type="button" class="btn btn-sm ${state.freeformMode ? 'btn-primary' : 'btn-accent-soft'} u-flex-1" onclick="toggleFreeformMode()">${state.freeformMode ? '✓ Done Editing' : 'Edit Canvas (E)'}</button>
-    <button type="button" class="btn btn-sm ${_proMultiSelectMode ? 'active-toggle' : ''}" id="btnMultiSelectToggle" onclick="toggleMultiSelectMode()" title="Click multiple panels to align or resize together">Multi</button>
-  </div>`;
+  // Contextual Multi-Select Bar (only when editing; avoids duplicating the single Stage Bar Edit Canvas CTA)
+  if (state.freeformMode) {
+    html += `<div class="pro-mode-bar" style="justify-content:space-between;">
+      <span class="sec-meta">${selZones.length ? `${selZones.length} selected` : 'Click any box on canvas'}</span>
+      <button type="button" class="btn btn-sm ${_proMultiSelectMode ? 'active-toggle' : ''}" id="btnMultiSelectToggle" onclick="toggleMultiSelectMode()" title="Click multiple panels to align or resize together">${_proMultiSelectMode ? '✓ Multi-Select On' : 'Multi-Select'}</button>
+    </div>`;
+  } else {
+    html += `<div class="pro-sec-card" style="padding:10px 12px;gap:4px;">
+      <span class="sec-label">Canvas Editor</span>
+      <span style="font-size:var(--fs-xs);color:var(--text-secondary);line-height:1.45;">Click <strong>Edit Canvas</strong> in the bar above (or press <span class="kbd">E</span>) to drag, resize, style, or edit the Header &amp; Page Tabs.</span>
+    </div>`;
+  }
 
   // Multi-Select Arrange Panel (only visible when 2+ selected)
   if (selZones.length >= 2) {
