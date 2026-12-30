@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>BI Studio · Power BI Workbench — Mohamed Al Nady</title>
 <meta name="description" content="Power BI analytics workbench for workflow checklists, medallion SQL, Power Query M, DAX modeling, ERDs, and 16:9 executive canvas design." />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23000000'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-size='24' font-weight='600' fill='%23ffffff'%3EMN%3C/text%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23533afd'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-size='24' font-weight='700' fill='%23ffffff'%3EMN%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet" />
@@ -40,12 +40,16 @@
 
       <nav class="rail-nav" aria-label="Primary workspaces">
         <div class="nav-group">
-          <div class="nav-group-label">Workflow</div>
+          <div class="nav-group-label">Plan</div>
           <button type="button" class="nav-item active" id="viewGuideBtn" aria-current="page" onclick="setView('guide')" title="Guide &amp; KPIs (Alt+1)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 2.5H10.5L13 5V13.5H3V2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 7.5H10.5M5.5 10.2H9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
             <span class="nav-label">Guide &amp; KPIs</span>
             <span class="nav-badge" id="guideTopCount">0/8</span>
           </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Data Pipeline</div>
           <button type="button" class="nav-item" id="viewSqlBtn" onclick="setView('sql')" title="SQL Checks (Alt+2)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 5.5L8 2.5L13.5 5.5L8 8.5L2.5 5.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M2.5 8.5L8 11.5L13.5 8.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11.2L8 14.2L13.5 11.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="nav-label">SQL Checks</span>
@@ -61,6 +65,10 @@
             <span class="nav-label">DAX &amp; Model</span>
             <span class="nav-badge" id="daxTopBadge">INFO</span>
           </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Design Studio</div>
           <button type="button" class="nav-item" id="viewDesignBtn" onclick="enterDesignView()" title="BI Design (Alt+5)">
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.35"/><path d="M2 6.5H14M6.5 6.5V13" stroke="currentColor" stroke-width="1.25"/></svg>
             <span class="nav-label">BI Design</span>
@@ -287,12 +295,12 @@
                   <span id="csbBrandHex">#0284C7</span>
                   <span class="csb-logo-dot" id="csbLogoBadge" style="display:none;">SVG</span>
                 </button>
-                <button type="button" class="csb-chip" id="csbBgChip" onclick="jumpToCanvasBackground()" title="Customize Canvas Background (Auto, Solid, or Gradient)">
+                <button type="button" class="csb-chip" id="csbBgChip" onclick="jumpToCanvasBackground()" title="Customize Canvas Background (Auto, Solid, or Gradient)" style="display:none;">
                   <span class="csb-bg-dot" id="csbBgDot" style="background:#F3F6FA;"></span>
                   <span id="csbBgLabel">Auto</span>
                 </button>
-                <button type="button" class="csb-chip" onclick="downloadPBITheme()" title="Export synced Power BI Theme (.json)">
-                  <span>.json</span>
+                <button type="button" class="csb-chip csb-edit-cta" id="csbEditCanvasBtn" onclick="toggleFreeformMode()" title="Drag, resize 8 handles &amp; style any canvas element (Key: E)">
+                  <span>Edit Canvas</span>
                 </button>
                 <div class="overlay-pill" id="overlayPill">
                   <span class="overlay-dot"></span>
@@ -1076,135 +1084,139 @@
         <aside class="inspector-drawer open" id="designInspector" aria-label="Design system inspector">
           <div class="sidebar-tabs" role="tablist" aria-label="Design inspector panels">
             <button type="button" class="stab active" id="tabBtnLayouts" onclick="setSidebarTab('layouts')" role="tab" aria-selected="true" aria-controls="paneLayouts">Layouts</button>
-            <button type="button" class="stab" id="tabBtnItem" onclick="setSidebarTab('item')" role="tab" aria-selected="false" aria-controls="paneItem">Item</button>
+            <button type="button" class="stab" id="tabBtnItem" onclick="setSidebarTab('item')" role="tab" aria-selected="false" aria-controls="paneItem">Edit</button>
             <button type="button" class="stab" id="tabBtnBrand" onclick="setSidebarTab('brand')" role="tab" aria-selected="false" aria-controls="paneBrand">Brand</button>
             <button type="button" class="stab" id="tabBtnSlots" onclick="setSidebarTab('slots')" role="tab" aria-selected="false" aria-controls="paneSlots">Copy</button>
           </div>
 
           <div class="sidebar-scroll">
-            <!-- TAB 1: DASHBOARD LAYOUTS -->
+            <!-- TAB 1: ORGANIZED LAYOUTS & CANVAS SETTINGS (3 Clean Accordions) -->
             <div class="tab-pane active" id="paneLayouts">
-              <div>
-                <div class="sec-head">
-                  <span class="sec-label">Canvas KPIs &amp; Charts</span>
-                  <button type="button" class="btn-ghost" id="canvasCountResetBtn" style="font-size:10px;padding:2px 6px;cursor:pointer;display:none;" onclick="resetCanvasCounts()">Auto</button>
+
+              <!-- ACCORDION 1: CANVAS SIZE & GRID -->
+              <details class="brand-accordion" id="accCanvasSetup" open>
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">Canvas Size &amp; Grid</span>
+                  <span class="brand-acc-right">
+                    <span class="brand-acc-meta" id="pageSizeMeta">1280×720</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body" id="canvasGridBuilder">
+                  <div class="field">
+                    <label for="pageSizeSelect">Page Preset</label>
+                    <select id="pageSizeSelect" class="select-input" onchange="setPageSize(this.value)">
+                      <option value="16:9">16:9 Standard (1280 × 720)</option>
+                      <option value="wide">Wide Screen (1600 × 900)</option>
+                      <option value="16:9-hd">Full HD (1920 × 1080)</option>
+                      <option value="4:3">4:3 Classic (960 × 720)</option>
+                      <option value="tall">Tall Report (1280 × 1080)</option>
+                      <option value="mobile">Mobile Portrait (720 × 1280)</option>
+                      <option value="custom">Custom Dimensions</option>
+                    </select>
+                  </div>
+                  <div class="pro-dim-inputs">
+                    <label class="pro-num-field"><span>W</span><input id="customCanvasWIn" type="number" min="640" max="2560" step="16" value="1280" aria-label="Custom canvas width px" onchange="setCustomCanvasDims(this.value, document.getElementById('customCanvasHIn').value)" /></label>
+                    <label class="pro-num-field"><span>H</span><input id="customCanvasHIn" type="number" min="360" max="2560" step="16" value="720" aria-label="Custom canvas height px" onchange="setCustomCanvasDims(document.getElementById('customCanvasWIn').value, this.value)" /></label>
+                  </div>
+                  <div class="pro-select-grid-3">
+                    <div class="field">
+                      <label for="kpiCountSel">KPIs</label>
+                      <select id="kpiCountSel" class="select-input" onchange="setCanvasKpiCount(this.value === 'auto' ? 'auto' : Number(this.value))">
+                        <option value="auto">Auto</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="chartCountSel">Charts</label>
+                      <select id="chartCountSel" class="select-input" onchange="setCanvasChartCount(this.value === 'auto' ? 'auto' : Number(this.value))">
+                        <option value="auto">Auto</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="chartLayoutSel">Flow</label>
+                      <select id="chartLayoutSel" class="select-input" onchange="setCanvasChartLayout(this.value)">
+                        <option value="balanced">Balanced</option>
+                        <option value="grid">Equal</option>
+                        <option value="hero">Hero</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="pro-action-pair">
+                    <button type="button" class="btn btn-sm btn-primary u-flex-1" id="btnFreeformToggle" onclick="toggleFreeformMode()" title="Drag &amp; resize panels directly on Canvas (Key: E)">Edit Elements</button>
+                    <button type="button" class="btn btn-sm" id="btnFreeformReset" onclick="resetFreeformZones()" title="Reset back to template layout" disabled>Reset</button>
+                  </div>
+                  <span id="kpiCountMeta" style="display:none;"></span>
+                  <span id="chartCountMeta" style="display:none;"></span>
+                  <span id="chartLayoutMeta" style="display:none;"></span>
+                  <span id="freeformMeta" style="display:none;"></span>
+                  <button type="button" class="btn btn-sm" id="canvasCountResetBtn" style="display:none;width:100%;" onclick="resetCanvasCounts()" aria-label="Reset canvas counts">Reset Grid to Auto</button>
                 </div>
-                <div class="grid-builder-box" id="canvasGridBuilder">
-                  <div class="grid-ctrl-row">
-                    <div class="grid-ctrl-head">
-                      <span class="grid-ctrl-label">KPI Cards</span>
-                      <span class="grid-ctrl-val" id="kpiCountMeta">Auto (4)</span>
-                    </div>
-                    <div class="count-pill-group cols-8" id="kpiCountGroup" role="group" aria-label="Canvas KPI count">
-                      <button type="button" class="count-pill active" data-val="auto" onclick="setCanvasKpiCount('auto')">Auto</button>
-                      <button type="button" class="count-pill" data-val="0" onclick="setCanvasKpiCount(0)">0</button>
-                      <button type="button" class="count-pill" data-val="1" onclick="setCanvasKpiCount(1)">1</button>
-                      <button type="button" class="count-pill" data-val="2" onclick="setCanvasKpiCount(2)">2</button>
-                      <button type="button" class="count-pill" data-val="3" onclick="setCanvasKpiCount(3)">3</button>
-                      <button type="button" class="count-pill" data-val="4" onclick="setCanvasKpiCount(4)">4</button>
-                      <button type="button" class="count-pill" data-val="5" onclick="setCanvasKpiCount(5)">5</button>
-                      <button type="button" class="count-pill" data-val="6" onclick="setCanvasKpiCount(6)">6</button>
-                    </div>
-                  </div>
-                  <div class="grid-ctrl-row">
-                    <div class="grid-ctrl-head">
-                      <span class="grid-ctrl-label">Chart Panels</span>
-                      <span class="grid-ctrl-val" id="chartCountMeta">Auto (5)</span>
-                    </div>
-                    <div class="count-pill-group cols-7" id="chartCountGroup" role="group" aria-label="Canvas chart count">
-                      <button type="button" class="count-pill active" data-val="auto" onclick="setCanvasChartCount('auto')">Auto</button>
-                      <button type="button" class="count-pill" data-val="1" onclick="setCanvasChartCount(1)">1</button>
-                      <button type="button" class="count-pill" data-val="2" onclick="setCanvasChartCount(2)">2</button>
-                      <button type="button" class="count-pill" data-val="3" onclick="setCanvasChartCount(3)">3</button>
-                      <button type="button" class="count-pill" data-val="4" onclick="setCanvasChartCount(4)">4</button>
-                      <button type="button" class="count-pill" data-val="5" onclick="setCanvasChartCount(5)">5</button>
-                      <button type="button" class="count-pill" data-val="6" onclick="setCanvasChartCount(6)">6</button>
-                    </div>
-                  </div>
-                  <div class="grid-ctrl-row">
-                    <div class="grid-ctrl-head">
-                      <span class="grid-ctrl-label">Chart Arrangement</span>
-                      <span class="grid-ctrl-val" id="chartLayoutMeta">Balanced</span>
-                    </div>
-                    <div class="pill-group" id="chartLayoutGroup" role="group" aria-label="Canvas chart arrangement">
-                      <button type="button" class="pill-opt active" data-val="balanced" onclick="setCanvasChartLayout('balanced')">Balanced</button>
-                      <button type="button" class="pill-opt" data-val="grid" onclick="setCanvasChartLayout('grid')">Equal Grid</button>
-                      <button type="button" class="pill-opt" data-val="hero" onclick="setCanvasChartLayout('hero')">Hero Wide</button>
-                    </div>
-                  </div>
-                  <div class="grid-ctrl-row">
-                    <div class="grid-ctrl-head">
-                      <span class="grid-ctrl-label">Canvas Size (px)</span>
-                      <span class="grid-ctrl-val" id="pageSizeMeta">1280×720</span>
-                    </div>
-                    <div class="pill-group cols-3" id="pageSizeGroup" role="group" aria-label="Canvas page size">
-                      <button type="button" class="pill-opt active" data-val="16:9" onclick="setPageSize('16:9')">16:9</button>
-                      <button type="button" class="pill-opt" data-val="wide" onclick="setPageSize('wide')">Wide</button>
-                      <button type="button" class="pill-opt" data-val="16:9-hd" onclick="setPageSize('16:9-hd')">FHD</button>
-                      <button type="button" class="pill-opt" data-val="4:3" onclick="setPageSize('4:3')">4:3</button>
-                      <button type="button" class="pill-opt" data-val="tall" onclick="setPageSize('tall')">Tall</button>
-                      <button type="button" class="pill-opt" data-val="mobile" onclick="setPageSize('mobile')">Mobile</button>
-                    </div>
-                    <div class="pro-dim-inputs">
-                      <label class="pro-num-field"><span>W</span><input id="customCanvasWIn" type="number" min="640" max="2560" step="16" value="1280" aria-label="Custom canvas width px" onchange="setCustomCanvasDims(this.value, document.getElementById('customCanvasHIn').value)" /></label>
-                      <label class="pro-num-field"><span>H</span><input id="customCanvasHIn" type="number" min="360" max="2560" step="16" value="720" aria-label="Custom canvas height px" onchange="setCustomCanvasDims(document.getElementById('customCanvasWIn').value, this.value)" /></label>
-                    </div>
-                  </div>
-                  <div class="grid-ctrl-row">
-                    <div class="grid-ctrl-head">
-                      <span class="grid-ctrl-label">Freeform Canvas Editor</span>
-                      <span class="grid-ctrl-val" id="freeformMeta">Snap 16px</span>
-                    </div>
-                    <div class="freeform-toolbar" id="freeformBar">
-                      <button type="button" class="ff-tool-btn" id="btnFreeformToggle" onclick="toggleFreeformMode()" title="Drag &amp; resize panels directly on Canvas (Key: E)">Edit</button>
-                      <button type="button" class="ff-tool-btn" id="btnMultiSelectToggle" onclick="toggleMultiSelectMode()" title="Click multiple boxes to align or resize together">Multi</button>
-                      <button type="button" class="ff-tool-btn" onclick="autoDistributeCanvasZones()" title="Auto-arrange all boxes cleanly">Distribute</button>
-                      <button type="button" class="ff-tool-btn" id="btnFreeformReset" onclick="resetFreeformZones()" title="Reset back to template layout" disabled>Reset</button>
-                    </div>
-                    <div class="pro-insert-grid">
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('kpi')">+ KPI</button>
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('chart')">+ Chart</button>
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('filter')">+ Filter</button>
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('table')">+ Table</button>
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('text')">+ Text</button>
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('panel')">+ Panel</button>
-                      <button type="button" class="ff-tool-btn" onclick="flipCanvasSidePanel()" title="Mirror layout horizontally">Flip Side</button>
-                      <button type="button" class="ff-tool-btn" onclick="triggerCanvasImageInsert()" title="Insert logo or image box">+ Image</button>
-                    </div>
-                    <div class="grid-ctrl-head" style="margin-top:4px;">
-                      <span class="grid-ctrl-label">Grid Snap</span>
-                      <span class="grid-ctrl-val">Hold Alt = Free</span>
-                    </div>
+              </details>
+
+              <!-- ACCORDION 2: 12 EXECUTIVE TEMPLATES -->
+              <details class="brand-accordion" id="accTemplates" open>
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">12 Dashboard Layouts</span>
+                  <span class="brand-acc-right">
+                    <span class="brand-acc-meta">Keys 1–9</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body">
+                  <div class="tpl-grid" id="tplList"></div>
+                </div>
+              </details>
+
+              <!-- ACCORDION 3: SNAP, TEXT SCALE & DESIGN FILES (Collapsed for calm layout) -->
+              <details class="brand-accordion" id="accCanvasTools">
+                <summary class="brand-acc-summary">
+                  <span class="brand-acc-title">Tools, Text &amp; Export</span>
+                  <span class="brand-acc-right">
+                    <span class="brand-acc-meta">Snap · JSON</span>
+                    <svg class="brand-acc-chev" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </summary>
+                <div class="brand-acc-body">
+                  <div class="field">
+                    <label>Grid Snap (hold Alt for free drag)</label>
                     <div class="pill-group cols-4" id="canvasSnapGroup" role="group" aria-label="Canvas grid snap">
                       <button type="button" class="pill-opt" data-val="0" onclick="setCanvasSnap(0)">Free</button>
                       <button type="button" class="pill-opt" data-val="4" onclick="setCanvasSnap(4)">4px</button>
                       <button type="button" class="pill-opt" data-val="8" onclick="setCanvasSnap(8)">8px</button>
                       <button type="button" class="pill-opt active" data-val="16" onclick="setCanvasSnap(16)">16px</button>
                     </div>
-                    <div class="pro-slider-row" style="margin-top:4px;">
-                      <span>Text Scale</span>
-                      <input id="canvasTextScaleIn" type="range" class="bg-range-input" min="70" max="160" step="5" value="100" aria-label="Global canvas text scale" oninput="setCanvasTextScale(this.value)" />
-                      <span class="bg-range-val" id="canvasTextScaleVal">100%</span>
-                    </div>
-                    <div class="pro-toggle-row" style="justify-content:space-between;">
-                      <label class="pro-chk"><input id="toggleCanvasRtl" type="checkbox" onchange="toggleCanvasRtl(this.checked)" /><span>RTL / Arabic Direction</span></label>
-                    </div>
-                    <div class="pro-btn-row cols-3" style="margin-top:2px;">
-                      <button type="button" class="ff-tool-btn" onclick="exportCanvasDesignJson()" title="Save editable multi-page design JSON">Save .json</button>
-                      <button type="button" class="ff-tool-btn" onclick="triggerImportDesignJson()" title="Import saved design JSON">Load .json</button>
-                      <button type="button" class="ff-tool-btn" onclick="downloadCanvasGuideTxt()" title="Download Power BI Desktop setup guide with exact coordinates">Guide .txt</button>
-                    </div>
                   </div>
+                  <div class="pro-slider-row">
+                    <span>Text Scale</span>
+                    <input id="canvasTextScaleIn" type="range" class="bg-range-input" min="70" max="160" step="5" value="100" aria-label="Global canvas text scale" oninput="setCanvasTextScale(this.value)" />
+                    <span class="bg-range-val" id="canvasTextScaleVal">100%</span>
+                  </div>
+                  <label class="pro-chk"><input id="toggleCanvasRtl" type="checkbox" onchange="toggleCanvasRtl(this.checked)" /><span>RTL / Arabic Direction</span></label>
+                  <div class="pro-btn-row cols-2">
+                    <button type="button" class="btn btn-sm" onclick="autoDistributeCanvasZones()">Auto-Distribute</button>
+                    <button type="button" class="btn btn-sm" onclick="flipCanvasSidePanel()">Flip Side</button>
+                  </div>
+                  <div class="pro-btn-row cols-3">
+                    <button type="button" class="btn btn-sm" onclick="exportCanvasDesignJson()">Save .json</button>
+                    <button type="button" class="btn btn-sm" onclick="triggerImportDesignJson()">Load .json</button>
+                    <button type="button" class="btn btn-sm" onclick="downloadCanvasGuideTxt()">Guide .txt</button>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-accent-soft" onclick="downloadPBITheme()">Download Power BI Theme (.json)</button>
                 </div>
-              </div>
-
-              <div>
-                <div class="sec-head">
-                  <span class="sec-label">12 Executive Architectures</span>
-                  <span class="sec-meta">Keys 1–9, 0</span>
-                </div>
-                <div class="tpl-grid" id="tplList"></div>
-              </div>
+              </details>
             </div>
 
             <!-- TAB 2: SELECTED ITEM, ARRANGE & LAYERS -->

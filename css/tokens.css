@@ -1,62 +1,40 @@
 /* ============================================================================
-   Design Tokens — V1 Black + Cream / Pure Black Night · Stripe Indigo Accent
-   Keeps V1's Black (#000000) + Cream (#fbfbf5) + Pure Black Night (#000000)
-   Replaces ONLY the second color (Aloe/Pistachio & Slate-Teal) with Stripe
-   Indigo (#533afd / #b9b9f9 / #dcd8fe / #eceafe / #1c1e54 from stripe/DESIGN.md)
+   BI Studio V3 — Clean Studio Design System Tokens
+   Calm Layered Light (#F4F6FB / #FFFFFF) & Soft Graphite-Slate Dark (#0F131F / #181E2E)
+   Zero harsh pure-black (#000) / pure-white-outline glare.
+   Strict 3-Tier Button Hierarchy:
+     1. Primary CTA  (--brand: #533AFD Light / #635BFF Dark)
+     2. Secondary    (--btn-bg / --btn-border — clearly clickable raised surface)
+     3. Subtle/Ghost (transparent hover surface — never competes with Primary)
    Note: --accent is reserved for the exported Power BI canvas brand color.
-         Use --accent-ui for application chrome.
    ============================================================================ */
 
 :root {
-  /* Stripe Secondary Accent Primitives (from stripe/DESIGN.md) */
+  /* Brand Accent Primitives */
   --stripe-primary: #533afd;
-  --stripe-primary-deep: #4434d4;
-  --stripe-primary-soft: #665efd;
-  --stripe-primary-subdued: #b9b9f9;
-  --stripe-brand-dark-900: #1c1e54;
+  --stripe-primary-deep: #4338ca;
+  --stripe-primary-press: #3524c4;
+  --stripe-primary-soft: #635bff;
+  --stripe-primary-subdued: #a8a4ff;
+  --stripe-brand-dark-900: #1e2444;
 
-  /* Core Neutral & Brand Primitives (Black & Cream preserved untouched) */
-  --sh-primary: #000000;
-  --sh-ink: #000000;
-  --sh-on-primary: #ffffff;
-  --sh-on-dark: #ffffff;
-  --sh-canvas-night: #000000;
-  --sh-canvas-night-elevated: #0a0a0a;
-  --sh-canvas-light: #ffffff;
-  --sh-canvas-cream: #fbfbf5;
-  --sh-surface-elevated-dark: #1c1e54;
-  --sh-shade-30: #d4d4d8;
-  --sh-shade-40: #a1a1aa;
-  --sh-shade-50: #71717a;
-  --sh-shade-60: #52525b;
-  --sh-shade-70: #3f3f46;
-  --sh-hairline-light: #e4e4e7;
-  --sh-hairline-dark: #23232c;
-  --sh-aloe-10: #dcd8fe;
-  --sh-pistachio-10: #eceafe;
-  --sh-link-cool-1: #b4b4d8;
-  --sh-link-cool-2: #9797a2;
-  --sh-link-cool-3: #bdbdca;
-  --sh-link-mint: #b9b9f9;
-
-  /* Elevation Scale */
-  --sh-elev-0: none;
-  --sh-elev-1: 0 1px 2px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --sh-elev-2: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.3), 0 5px 10px rgba(0, 0, 0, 0.2);
-  --sh-elev-3: 0 8px 8px rgba(0, 0, 0, 0.1), 0 4px 4px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.1);
-  --sh-elev-4: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-
-  /* Border-Radius Scale */
-  --radius-xs: 4px;
-  --radius-sm: 5px;
+  /* Geometry Scale — Clear separation between buttons (8px), cards (12px), badges (6px/pill) */
+  --radius-xs: 5px;
+  --radius-sm: 6px;
+  --radius-btn: 8px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --radius-xl: 20px;
+  --radius-xl: 16px;
   --radius-bento: 12px;
   --radius-pill: 9999px;
 
   /* Spacing Rhythm */
+  --space-1: 4px;
   --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
 
   /* Typography Families & Scale */
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -66,19 +44,19 @@
   --fs-2xs: 11px;
   --fs-xs: 12px;
   --fs-sm: 13px;
-  --fs-md: 14px;
-  --fs-base: 15px;
-  --fs-lg: 16px;
-  --fs-xl: 20px;
-  --fs-2xl: 24px;
-  --fs-3xl: 28px;
-  --fs-4xl: 32px;
-  --fs-5xl: 40px;
+  --fs-md: 13.5px;
+  --fs-base: 14px;
+  --fs-lg: 15.5px;
+  --fs-xl: 18px;
+  --fs-2xl: 21px;
+  --fs-3xl: 24px;
+  --fs-4xl: 28px;
+  --fs-5xl: 34px;
 
   /* Motion */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur-1: 120ms;
+  --dur-1: 140ms;
   --dur-2: 200ms;
 
   /* Z-Index Scale */
@@ -91,96 +69,141 @@
   --z-modal: 60;
   --z-toast: 70;
 
-  /* Split Compare Default */
   --split: 50%;
 }
 
 /* ============================================================================
-   Light Theme (Default): Cream (#fbfbf5) + White + Aloe/Pistachio + Ink Black
+   LIGHT THEME — Calm Alabaster (#F4F6FB) + Pure White Cards + Electric Indigo
    ============================================================================ */
 :root,
 html[data-ui-theme="light"] {
   color-scheme: light;
 
-  /* Surfaces */
-  --bg-ground: var(--sh-canvas-cream);
-  --bg-rail: var(--sh-canvas-light);
-  --bg-surface: var(--sh-canvas-light);
-  --bg-elevated: var(--sh-canvas-cream);
-  --bg-hover: var(--sh-pistachio-10);
-  --bg-code: var(--sh-canvas-cream);
-  --bg-header: var(--sh-canvas-light);
-  --bg-hud: var(--sh-canvas-light);
-  --bg-active: var(--sh-primary);
-  --text-on-active: var(--sh-on-primary);
-  --backdrop-bg: rgba(0, 0, 0, 0.45);
+  /* Brand & Interactive Hierarchy */
+  --brand: #533afd;
+  --brand-hover: #4430e6;
+  --brand-press: #3624c7;
+  --brand-text: #4338ca;
+  --brand-soft: #eef0ff;
+  --brand-soft-hover: #e1e5ff;
+  --brand-border: #c7cbfc;
+  --brand-on: #ffffff;
 
-  /* Borders & Tints */
-  --tint-1: var(--sh-canvas-cream);
-  --tint-2: var(--sh-hairline-light);
-  --border-subtle: var(--sh-hairline-light);
-  --border-default: var(--sh-hairline-light);
-  --border-strong: var(--sh-ink);
+  /* 3-Tier Button Surfaces */
+  --btn-bg: #ffffff;
+  --btn-bg-hover: #f8fafc;
+  --btn-border: #cfd8e6;
+  --btn-border-hover: #94a3b8;
+  --btn-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 
-  /* Text */
-  --text-primary: var(--sh-ink);
-  --text-secondary: var(--sh-shade-60);
-  --text-muted: var(--sh-shade-50);
+  /* Layered Surfaces */
+  --bg-ground: #f4f6fb;
+  --bg-rail: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-elevated: #edf1f7;
+  --bg-recessed: #e8edf5;
+  --bg-hover: #eef2f8;
+  --bg-code: #f8fafc;
+  --bg-header: rgba(255, 255, 255, 0.96);
+  --bg-hud: rgba(255, 255, 255, 0.96);
+  --bg-active: #533afd;
+  --text-on-active: #ffffff;
+  --backdrop-bg: rgba(15, 23, 42, 0.42);
+
+  /* Borders & Hairlines */
+  --tint-1: #f8fafc;
+  --tint-2: #edf1f7;
+  --border-subtle: #e4e9f2;
+  --border-default: #d4dce8;
+  --border-input: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  /* Typography (WCAG AA/AAA Verified) */
+  --text-primary: #111827;
+  --text-secondary: #475569;
+  --text-muted: #5b6b82;
 
   /* Chrome Accent & Focus */
-  --accent: var(--sh-primary);
-  --accent-fg: var(--sh-ink);
-  --accent-soft: var(--sh-aloe-10);
-  --accent-ui: var(--sh-ink);
-  --ring: var(--stripe-primary);
+  --accent: #0284C7;
+  --accent-fg: #4338ca;
+  --accent-soft: #eef0ff;
+  --accent-ui: #533afd;
+  --ring: #533afd;
 
   /* Semantic Status Tokens */
-  --sem-success: #0c5132;
-  --sem-success-bg: #cdfee1;
-  --sem-success-border: #29845a;
-  --sem-warn: #5e4200;
-  --sem-warn-bg: #fff1c2;
-  --sem-warn-border: #b28400;
-  --sem-orange: #7a3300;
-  --sem-orange-bg: #ffe6d1;
-  --sem-orange-border: #d36b1c;
-  --sem-danger: #8e1f0b;
-  --sem-danger-bg: #fedad9;
-  --sem-danger-border: #e51c00;
-  --sem-purple: #5c2a9d;
-  --sem-purple-bg: #f0e7ff;
+  --sem-success: #047857;
+  --sem-success-bg: #ecfdf5;
+  --sem-success-border: #86efac;
+  --sem-warn: #92400e;
+  --sem-warn-bg: #fef7e6;
+  --sem-warn-border: #f3c875;
+  --sem-orange: #9a3412;
+  --sem-orange-bg: #fff5ec;
+  --sem-orange-border: #fdba74;
+  --sem-danger: #be123c;
+  --sem-danger-bg: #fff1f4;
+  --sem-danger-border: #fda4af;
+  --sem-purple: #5b21b6;
+  --sem-purple-bg: #f3f0ff;
 
   /* Medallion Layer Tokens */
-  --med-bronze: #7a4a1d;
-  --med-bronze-bg: #f7e9da;
-  --med-bronze-border: #c08a57;
-  --med-silver: #3f3f46;
-  --med-silver-bg: #f1f1f3;
-  --med-silver-border: #a1a1aa;
-  --med-gold: #6b5200;
-  --med-gold-bg: #fff4c2;
-  --med-gold-border: #c9a227;
+  --med-bronze: #854d0e;
+  --med-bronze-bg: #fef5e1;
+  --med-bronze-border: #d99b38;
+  --med-silver: #334155;
+  --med-silver-bg: #edf1f7;
+  --med-silver-border: #94a3b8;
+  --med-gold: #854d0e;
+  --med-gold-bg: #fef9c3;
+  --med-gold-border: #ca8a04;
 
-  /* Code Syntax Tokens */
-  --code-kw: #0b5cad;
-  --code-fn: #6f3cc3;
-  --code-str: #0c5132;
-  --code-cm: #71717a;
-  --code-col: #8a5a00;
+  /* Code Syntax */
+  --code-kw: #4338ca;
+  --code-fn: #be123c;
+  --code-str: #047857;
+  --code-cm: #64748b;
+  --code-col: #b45309;
 
-  /* Shadows & Scrollbar */
-  --canvas-stage-bg: var(--sh-canvas-cream);
-  --shadow-bento-hover: var(--sh-elev-3);
-  --shadow-card: var(--sh-elev-0);
-  --shadow-card-hover: var(--sh-elev-3);
-  --shadow-control: var(--sh-elev-0);
-  --shadow-popover: var(--sh-elev-4);
-  --shadow-modal: var(--sh-elev-4);
-  --shadow-canvas: var(--sh-elev-3);
-  --scrollbar-thumb: var(--sh-shade-30);
-  --scrollbar-thumb-hover: var(--sh-shade-50);
+  /* Elevation & Shadows */
+  --canvas-stage-bg: #ebeff6;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 6px 18px -4px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-bento-hover: var(--shadow-card-hover);
+  --shadow-control: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-popover: 0 14px 32px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 24px 54px -12px rgba(15, 23, 42, 0.24);
+  --shadow-canvas: 0 18px 46px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
 
-  /* Token Aliases */
+  /* Backward-compatible legacy aliases */
+  --sh-primary: var(--brand);
+  --sh-ink: var(--text-primary);
+  --sh-on-primary: var(--brand-on);
+  --sh-on-dark: #eef2f9;
+  --sh-canvas-light: var(--bg-surface);
+  --sh-canvas-cream: var(--bg-ground);
+  --sh-canvas-night: #0f131f;
+  --sh-canvas-night-elevated: #181e2e;
+  --sh-surface-elevated-dark: #1e263d;
+  --sh-hairline-light: var(--border-subtle);
+  --sh-hairline-dark: #28324c;
+  --sh-aloe-10: var(--brand-soft);
+  --sh-pistachio-10: var(--brand-soft);
+  --sh-shade-30: #e4e9f2;
+  --sh-shade-40: #94a3b8;
+  --sh-shade-50: var(--text-muted);
+  --sh-shade-60: var(--text-secondary);
+  --sh-shade-70: #334155;
+  --sh-link-cool-1: #94a3b8;
+  --sh-link-cool-2: #64748b;
+  --sh-link-cool-3: #cbd5e1;
+  --sh-link-mint: var(--brand-text);
+  --sh-elev-0: var(--shadow-card);
+  --sh-elev-1: var(--shadow-card);
+  --sh-elev-2: var(--shadow-popover);
+  --sh-elev-3: var(--shadow-card-hover);
+  --sh-elev-4: var(--shadow-modal);
   --ground: var(--bg-ground);
   --rail: var(--bg-rail);
   --panel: var(--bg-surface);
@@ -188,96 +211,143 @@ html[data-ui-theme="light"] {
   --surface-hover: var(--bg-hover);
   --border: var(--border-default);
   --text: var(--text-primary);
-  --mn-white: var(--sh-ink);
-  --mn-ink: var(--sh-on-primary);
+  --mn-white: var(--text-primary);
+  --mn-ink: var(--text-on-active);
   --mn-code: var(--bg-code);
 }
 
 /* ============================================================================
-   Dark Theme (Night): Pure Black (#000000) + #0a0a0a + Stripe Indigo (#1c1e54)
+   DARK THEME — Soft Layered Graphite-Slate (#0F131F -> #131826 -> #181E2E -> #222A40)
+   Calm, studio-grade depth with soft indigo accents — ZERO harsh black & white!
    ============================================================================ */
 html[data-ui-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces (Pure Black preserved; neutral charcoal for generic pills, #1c1e54 for accent surfaces) */
-  --bg-ground: var(--sh-canvas-night);
-  --bg-rail: var(--sh-canvas-night);
-  --bg-surface: var(--sh-canvas-night-elevated);
-  --bg-elevated: #141419;
-  --bg-hover: #1b1b24;
-  --bg-code: var(--sh-canvas-night);
-  --bg-header: var(--sh-canvas-night);
-  --bg-hud: var(--sh-canvas-night-elevated);
-  --bg-active: var(--sh-on-dark);
-  --text-on-active: var(--sh-canvas-night);
-  --backdrop-bg: rgba(0, 0, 0, 0.72);
+  /* Brand & Interactive Hierarchy */
+  --brand: #635bff;
+  --brand-hover: #756eff;
+  --brand-press: #533afd;
+  --brand-text: #a8a4ff;
+  --brand-soft: rgba(99, 91, 255, 0.16);
+  --brand-soft-hover: rgba(99, 91, 255, 0.24);
+  --brand-border: rgba(168, 164, 255, 0.30);
+  --brand-on: #ffffff;
 
-  /* Borders & Tints — crisp neutral charcoal separation on pure black */
-  --tint-1: var(--sh-canvas-night-elevated);
-  --tint-2: #1a1a24;
-  --border-subtle: #1f1f28;
-  --border-default: #2d2d3a;
-  --border-strong: var(--sh-on-dark);
+  /* 3-Tier Button Surfaces (Clearly distinguishable from cards, zero bright white outlines!) */
+  --btn-bg: #222a40;
+  --btn-bg-hover: #2b3550;
+  --btn-border: #333f5e;
+  --btn-border-hover: #4d5d88;
+  --btn-shadow: 0 1px 2px rgba(5, 8, 16, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
-  /* Text (WCAG 2.2 AA >= 4.5:1 verified on #000000 and #0a0a0a) */
-  --text-primary: var(--sh-on-dark);
-  --text-secondary: #b8bcc8;
-  --text-muted: #9a9eb0;
+  /* Layered Surfaces (4 clear elevation tiers) */
+  --bg-ground: #0f131f;
+  --bg-rail: #131826;
+  --bg-surface: #181e2e;
+  --bg-elevated: #20273b;
+  --bg-recessed: #111624;
+  --bg-hover: #242c42;
+  --bg-code: #0c101b;
+  --bg-header: rgba(19, 24, 38, 0.94);
+  --bg-hud: rgba(24, 30, 46, 0.96);
+  --bg-active: #635bff;
+  --text-on-active: #ffffff;
+  --backdrop-bg: rgba(7, 10, 18, 0.68);
+
+  /* Soft Cool Slate Borders (Never glaring #ffffff!) */
+  --tint-1: rgba(238, 242, 249, 0.03);
+  --tint-2: rgba(168, 164, 255, 0.08);
+  --border-subtle: #232b42;
+  --border-default: #2d3752;
+  --border-input: #364366;
+  --border-strong: #556692;
+
+  /* Soft High-Legibility Typography (WCAG AA/AAA Verified) */
+  --text-primary: #eef2f9;
+  --text-secondary: #b4bed3;
+  --text-muted: #8a96b2;
 
   /* Chrome Accent & Focus */
-  --accent: var(--sh-on-dark);
-  --accent-fg: var(--sh-on-dark);
-  --accent-soft: var(--sh-surface-elevated-dark);
-  --accent-ui: var(--sh-on-dark);
-  --ring: var(--stripe-primary-subdued);
+  --accent: #38bdf8;
+  --accent-fg: #a8a4ff;
+  --accent-soft: rgba(99, 91, 255, 0.16);
+  --accent-ui: #a8a4ff;
+  --ring: #8b85ff;
 
   /* Semantic Status Tokens */
-  --sem-success: #8fe3b5;
-  --sem-success-bg: rgba(41, 132, 90, 0.18);
-  --sem-success-border: #2f8f63;
-  --sem-warn: #ffd666;
-  --sem-warn-bg: rgba(178, 132, 0, 0.18);
-  --sem-warn-border: #8a6a00;
-  --sem-orange: #ffb27a;
-  --sem-orange-bg: rgba(211, 107, 28, 0.18);
-  --sem-orange-border: #a4541a;
-  --sem-danger: #ffb4a8;
-  --sem-danger-bg: rgba(229, 28, 0, 0.18);
-  --sem-danger-border: #b3260f;
-  --sem-purple: #c9b3ff;
-  --sem-purple-bg: rgba(128, 81, 255, 0.18);
+  --sem-success: #34d399;
+  --sem-success-bg: rgba(16, 185, 129, 0.14);
+  --sem-success-border: rgba(52, 211, 153, 0.32);
+  --sem-warn: #f5be5b;
+  --sem-warn-bg: rgba(245, 190, 91, 0.12);
+  --sem-warn-border: rgba(245, 190, 91, 0.30);
+  --sem-orange: #fb923c;
+  --sem-orange-bg: rgba(249, 115, 22, 0.14);
+  --sem-orange-border: rgba(251, 146, 60, 0.32);
+  --sem-danger: #fb7185;
+  --sem-danger-bg: rgba(251, 113, 133, 0.14);
+  --sem-danger-border: rgba(251, 113, 133, 0.34);
+  --sem-purple: #c4b5fd;
+  --sem-purple-bg: rgba(139, 92, 246, 0.16);
 
   /* Medallion Layer Tokens */
-  --med-bronze: #e0b48a;
-  --med-bronze-bg: rgba(192, 138, 87, 0.14);
-  --med-bronze-border: #8a6240;
-  --med-silver: #d4d4d8;
-  --med-silver-bg: rgba(212, 212, 216, 0.10);
-  --med-silver-border: #52525b;
-  --med-gold: #f2d36b;
-  --med-gold-bg: rgba(201, 162, 39, 0.14);
-  --med-gold-border: #8f7419;
+  --med-bronze: #f5be5b;
+  --med-bronze-bg: rgba(217, 155, 56, 0.15);
+  --med-bronze-border: rgba(245, 190, 91, 0.36);
+  --med-silver: #cbd5e1;
+  --med-silver-bg: rgba(148, 163, 184, 0.14);
+  --med-silver-border: rgba(148, 163, 184, 0.30);
+  --med-gold: #fde047;
+  --med-gold-bg: rgba(234, 179, 8, 0.14);
+  --med-gold-border: rgba(253, 224, 71, 0.34);
 
-  /* Code Syntax Tokens */
-  --code-kw: #8ab4ff;
-  --code-fn: #c9b3ff;
-  --code-str: #8fe3b5;
-  --code-cm: #8b8b95;
-  --code-col: #f2d36b;
+  /* Code Syntax */
+  --code-kw: #a8a4ff;
+  --code-fn: #fb7185;
+  --code-str: #34d399;
+  --code-cm: #7f8ca8;
+  --code-col: #f5be5b;
 
-  /* Shadows & Scrollbar */
-  --canvas-stage-bg: var(--sh-canvas-night);
-  --shadow-bento-hover: var(--sh-elev-1);
-  --shadow-card: var(--sh-elev-1);
-  --shadow-card-hover: var(--sh-elev-1);
-  --shadow-control: none;
-  --shadow-popover: var(--sh-elev-2);
-  --shadow-modal: var(--sh-elev-2);
-  --shadow-canvas: var(--sh-elev-2);
-  --scrollbar-thumb: var(--sh-shade-70);
-  --scrollbar-thumb-hover: var(--sh-shade-50);
+  /* Elevation & Shadows */
+  --canvas-stage-bg: #0c101b;
+  --shadow-card: 0 2px 6px rgba(5, 8, 16, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-card-hover: 0 10px 26px -6px rgba(4, 6, 14, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-bento-hover: var(--shadow-card-hover);
+  --shadow-control: 0 1px 2px rgba(5, 8, 16, 0.35);
+  --shadow-popover: 0 18px 40px -8px rgba(4, 6, 14, 0.68), 0 0 0 1px rgba(168, 164, 255, 0.08);
+  --shadow-modal: 0 28px 64px -12px rgba(4, 6, 14, 0.78);
+  --shadow-canvas: 0 24px 60px -12px rgba(4, 6, 14, 0.72), 0 0 0 1px rgba(168, 164, 255, 0.10);
+  --scrollbar-thumb: #2d3752;
+  --scrollbar-thumb-hover: #47557c;
 
-  /* Token Aliases */
+  /* Backward-compatible legacy aliases */
+  --sh-primary: var(--brand);
+  --sh-ink: var(--text-primary);
+  --sh-on-primary: var(--brand-on);
+  --sh-on-dark: var(--text-primary);
+  --sh-canvas-light: var(--bg-surface);
+  --sh-canvas-cream: var(--bg-elevated);
+  --sh-canvas-night: var(--bg-ground);
+  --sh-canvas-night-elevated: var(--bg-surface);
+  --sh-surface-elevated-dark: #202744;
+  --sh-hairline-light: var(--border-subtle);
+  --sh-hairline-dark: var(--border-subtle);
+  --sh-aloe-10: var(--brand-soft);
+  --sh-pistachio-10: var(--brand-soft);
+  --sh-shade-30: #2a334e;
+  --sh-shade-40: #8a96b2;
+  --sh-shade-50: #6d7a96;
+  --sh-shade-60: #333f5e;
+  --sh-shade-70: #2a344f;
+  --sh-link-cool-1: #9ba8c6;
+  --sh-link-cool-2: #7f8ca8;
+  --sh-link-cool-3: #b4bed3;
+  --sh-link-mint: var(--brand-text);
+  --sh-elev-0: var(--shadow-card);
+  --sh-elev-1: var(--shadow-card);
+  --sh-elev-2: var(--shadow-popover);
+  --sh-elev-3: var(--shadow-card-hover);
+  --sh-elev-4: var(--shadow-modal);
   --ground: var(--bg-ground);
   --rail: var(--bg-rail);
   --panel: var(--bg-surface);
@@ -285,7 +355,7 @@ html[data-ui-theme="dark"] {
   --surface-hover: var(--bg-hover);
   --border: var(--border-default);
   --text: var(--text-primary);
-  --mn-white: var(--sh-on-dark);
-  --mn-ink: var(--sh-canvas-night);
+  --mn-white: var(--text-primary);
+  --mn-ink: var(--text-on-active);
   --mn-code: var(--bg-code);
 }

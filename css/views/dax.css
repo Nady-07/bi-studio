@@ -317,30 +317,19 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
   }
-  html[data-ui-theme="light"] .erd-inspector {
-    background: var(--sh-canvas-light);
-    border: 1px solid var(--sh-hairline-light);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--sh-elev-3);
-    padding: 24px;
-  }
-  html[data-ui-theme="light"] .fmt-card:hover {
-    background: var(--sh-canvas-light);
-    border-color: var(--sh-ink);
-    box-shadow: var(--sh-elev-3);
-    transform: none;
-  }
+  html[data-ui-theme="light"] .erd-inspector,
   html[data-ui-theme="dark"] .erd-inspector {
-    background: var(--sh-canvas-night-elevated);
-    border: 1px solid var(--sh-hairline-dark);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
-    box-shadow: var(--sh-elev-1);
-    padding: 24px;
+    box-shadow: var(--shadow-card);
+    padding: 20px;
   }
+  html[data-ui-theme="light"] .fmt-card:hover,
   html[data-ui-theme="dark"] .fmt-card:hover {
-    background: var(--sh-canvas-night-elevated);
-    border-color: var(--sh-shade-50);
-    box-shadow: var(--sh-elev-1);
+    background: var(--bg-surface);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-card-hover);
     transform: none;
   }
   .fmt-card-top {
@@ -364,17 +353,17 @@
   .erd-col-chip .col-meta { font-size: var(--fs-xs); white-space: nowrap; flex-shrink: 0; color: var(--text-muted); }
   .erd-col-edit { flex-wrap: nowrap; flex-shrink: 0; gap: 3px; }
   .erd-flag-btn {
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-default);
-    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
     color: var(--text-secondary);
     padding: 2px 7px;
     font-size: var(--fs-2xs);
     line-height: 1.2;
   }
-  .erd-flag-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
-  .erd-flag-btn.on { background: var(--bg-active); color: var(--text-on-active); border-color: var(--bg-active); }
-  .erd-flag-btn.del:hover { background: var(--bg-active); color: var(--text-on-active); border-color: var(--bg-active); }
+  .erd-flag-btn:hover { border-color: var(--btn-border-hover); color: var(--text-primary); background: var(--btn-bg-hover); }
+  .erd-flag-btn.on { background: var(--brand); color: var(--brand-on); border-color: var(--brand); }
+  .erd-flag-btn.del:hover { background: var(--sem-danger); color: #ffffff; border-color: var(--sem-danger); }
   .erd-viewport {
     border: 1px solid var(--border-default);
     border-radius: var(--radius-xl);

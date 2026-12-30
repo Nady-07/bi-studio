@@ -298,7 +298,7 @@ function renderDaxFormatsPane() {
         <div class="fmt-card-note">${escXml(it.note)}</div>
       </div>
       <div class="fmt-card-actions">
-        <button type="button" class="btn btn-sm btn-primary" onclick="copyFmtCode(${idx}, false)">${it.isDynamicDax ? 'Copy DAX' : 'Copy Format'}</button>
+        <button type="button" class="btn btn-sm btn-accent-soft" onclick="copyFmtCode(${idx}, false)">${it.isDynamicDax ? 'Copy DAX' : 'Copy Format'}</button>
         <button type="button" class="btn btn-sm" onclick="copyFmtCode(${idx}, true)">${it.isDynamicDax ? 'Copy Raw' : 'DAX FORMAT()'}</button>
       </div>
     </article>

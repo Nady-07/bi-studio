@@ -1287,7 +1287,7 @@ function renderProCanvasUI() {
   const msBtn = document.getElementById('btnMultiSelectToggle');
   if (msBtn) msBtn.classList.toggle('active', _proMultiSelectMode);
 
-  // 3. Render Contextual Item / Arrange / Layers Inspector (#paneItemContent)
+  // 3. Render Clean Collapsible Edit / Arrange / Layers Inspector (#paneItemContent)
   const host = document.getElementById('paneItemContent');
   if (!host) return;
   const hasZones = Array.isArray(state.customZones) && state.customZones.length > 0;
@@ -1296,34 +1296,23 @@ function renderProCanvasUI() {
   const primary = selZones[0] || null;
   const tabItemBtn = document.getElementById('tabBtnItem');
   if (tabItemBtn) {
-    tabItemBtn.textContent = selZones.length > 1 ? `Item (${selZones.length})` : (primary ? 'Item ●' : 'Item');
+    tabItemBtn.textContent = selZones.length > 1 ? `Edit (${selZones.length})` : (primary && state.freeformMode ? 'Edit ●' : 'Edit');
   }
 
   let html = '';
 
-  // Quick Insert Bar always accessible in Item tab
-  html += `<div class="pro-sec-card">
-    <div class="sec-head" style="margin-bottom:6px;">
-      <span class="sec-label">Insert Element</span>
-      <button type="button" class="ff-tool-btn ${state.freeformMode ? 'active' : ''}" onclick="toggleFreeformMode()" style="height:24px;padding:0 9px;">${state.freeformMode ? 'Done Editing' : 'Edit Canvas'}</button>
-    </div>
-    <div class="pro-insert-grid">
-      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('kpi')">+ KPI</button>
-      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('chart')">+ Chart</button>
-      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('filter')">+ Filter</button>
-      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('table')">+ Table</button>
-      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('text')">+ Text</button>
-      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('panel')">+ Panel</button>
-      <button type="button" class="ff-tool-btn" onclick="triggerCanvasImageInsert()" style="grid-column:span 2;">+ Upload Image</button>
-    </div>
+  // Top Mode Switch Bar — Clear Primary CTA + Multi-Select
+  html += `<div class="pro-mode-bar">
+    <button type="button" class="btn btn-sm ${state.freeformMode ? 'btn-primary' : 'btn-accent-soft'} u-flex-1" onclick="toggleFreeformMode()">${state.freeformMode ? '✓ Done Editing' : 'Edit Canvas (E)'}</button>
+    <button type="button" class="btn btn-sm ${_proMultiSelectMode ? 'active-toggle' : ''}" id="btnMultiSelectToggle" onclick="toggleMultiSelectMode()" title="Click multiple panels to align or resize together">Multi</button>
   </div>`;
 
-  // Multi-Select Arrange Panel (when 2+ selected)
+  // Multi-Select Arrange Panel (only visible when 2+ selected)
   if (selZones.length >= 2) {
     html += `<div class="pro-sec-card pro-arrange-card">
-      <div class="sec-head" style="margin-bottom:6px;">
+      <div class="sec-head" style="margin-bottom:4px;">
         <span class="sec-label">Arrange (${selZones.length} Selected)</span>
-        <button type="button" class="btn-ghost u-btn-micro" onclick="deleteFreeformZone()">Delete All</button>
+        <button type="button" class="btn btn-sm erd-btn-danger" style="height:24px;padding:0 8px;font-size:11px;" onclick="deleteFreeformZone()">Delete All</button>
       </div>
       <div class="pro-sub-lbl">Match Size (First Selected = Reference)</div>
       <div class="pro-btn-row cols-3">
@@ -1348,168 +1337,192 @@ function renderProCanvasUI() {
     </div>`;
   }
 
-  if (!primary) {
-    html += `<div class="pro-sec-card pro-empty-tip">
-      <div style="font-weight:600;color:var(--text-primary);font-size:var(--fs-sm);">Click any panel to edit size &amp; style</div>
-      <div style="font-size:var(--fs-xs);color:var(--text-muted);line-height:1.45;">Turn on <strong>Edit Canvas (E)</strong> to drag any of the 8 resize handles, snap to magnetic guides, double-click text inline, or Ctrl+Click to align multiple boxes.</div>
-      <button type="button" class="btn btn-sm btn-primary" onclick="if(!state.freeformMode)toggleFreeformMode();">Start Editing Canvas</button>
-    </div>`;
-  } else {
+  if (primary) {
     const s = _ensureZoneStyle(primary);
     const isKpi = primary.kind === 'kpi' || primary.kind === 'kpi-hero';
     const isText = primary.kind === 'text';
     const isImage = primary.kind === 'image';
-    const isChart = !isKpi && !isText && !isImage && primary.kind !== 'filter' && primary.kind !== 'panel';
 
-    // Exact Position & Size Card
-    html += `<div class="pro-sec-card">
-      <div class="sec-head" style="margin-bottom:6px;">
-        <span class="sec-label">Position &amp; Size (px)</span>
-        <span class="slot-tag">${_zoneShortTag(primary)}</span>
+    // Accordion A: Position & Size (Open by default when editing an item!)
+    html += `<details class="brand-accordion" open>
+      <summary class="brand-acc-summary">
+        <span class="brand-acc-title">Position &amp; Size</span>
+        <span class="brand-acc-right"><span class="slot-tag">${_zoneShortTag(primary)}</span></span>
+      </summary>
+      <div class="brand-acc-body" style="gap:10px;">
+        <div class="pro-geom-grid">
+          <label class="pro-num-field"><span>X</span><input type="number" min="0" max="2560" step="4" value="${primary.x}" onchange="updateSelectedZoneGeom('x', this.value)" aria-label="Element X position" /></label>
+          <label class="pro-num-field"><span>Y</span><input type="number" min="0" max="2560" step="4" value="${primary.y}" onchange="updateSelectedZoneGeom('y', this.value)" aria-label="Element Y position" /></label>
+          <label class="pro-num-field"><span>W</span><input type="number" min="60" max="2560" step="4" value="${primary.w}" onchange="updateSelectedZoneGeom('w', this.value)" aria-label="Element width" /></label>
+          <label class="pro-num-field"><span>H</span><input type="number" min="32" max="2560" step="4" value="${primary.h}" onchange="updateSelectedZoneGeom('h', this.value)" aria-label="Element height" /></label>
+        </div>
+        <div class="pro-btn-row cols-4">
+          <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(1)">Full</button>
+          <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(0.5)">1/2 W</button>
+          <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(1/3)">1/3 W</button>
+          <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(0.25)">1/4 W</button>
+        </div>
+        <div class="pro-btn-row cols-5">
+          <button type="button" class="ff-tool-btn ${primary.locked ? 'active' : ''}" onclick="toggleZoneLock('${primary.id}')">${primary.locked ? 'Unlock' : 'Lock'}</button>
+          <button type="button" class="ff-tool-btn" onclick="reorderZoneLayer('${primary.id}', 'front')">Front</button>
+          <button type="button" class="ff-tool-btn" onclick="reorderZoneLayer('${primary.id}', 'back')">Back</button>
+          <button type="button" class="ff-tool-btn" onclick="duplicateFreeformZone('${primary.id}')">Dup</button>
+          <button type="button" class="ff-tool-btn erd-btn-danger" onclick="deleteFreeformZone('${primary.id}')">Del</button>
+        </div>
       </div>
-      <div class="pro-geom-grid">
-        <label class="pro-num-field"><span>X</span><input type="number" min="0" max="2560" step="4" value="${primary.x}" onchange="updateSelectedZoneGeom('x', this.value)" aria-label="Element X position" /></label>
-        <label class="pro-num-field"><span>Y</span><input type="number" min="0" max="2560" step="4" value="${primary.y}" onchange="updateSelectedZoneGeom('y', this.value)" aria-label="Element Y position" /></label>
-        <label class="pro-num-field"><span>W</span><input type="number" min="60" max="2560" step="4" value="${primary.w}" onchange="updateSelectedZoneGeom('w', this.value)" aria-label="Element width" /></label>
-        <label class="pro-num-field"><span>H</span><input type="number" min="32" max="2560" step="4" value="${primary.h}" onchange="updateSelectedZoneGeom('h', this.value)" aria-label="Element height" /></label>
-      </div>
-      <div class="pro-btn-row cols-4">
-        <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(1)" title="Full canvas width">Full</button>
-        <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(0.5)" title="Half width">1/2 W</button>
-        <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(1/3)" title="One-third width">1/3 W</button>
-        <button type="button" class="ff-tool-btn" onclick="setSelectedZoneWidthFraction(0.25)" title="Quarter width">1/4 W</button>
-      </div>
-      <div class="pro-btn-row cols-5">
-        <button type="button" class="ff-tool-btn ${primary.locked ? 'active' : ''}" onclick="toggleZoneLock('${primary.id}')" title="Lock position &amp; size">${primary.locked ? 'Unlock' : 'Lock'}</button>
-        <button type="button" class="ff-tool-btn" onclick="reorderZoneLayer('${primary.id}', 'front')" title="Bring to front">Front</button>
-        <button type="button" class="ff-tool-btn" onclick="reorderZoneLayer('${primary.id}', 'back')" title="Send to back">Back</button>
-        <button type="button" class="ff-tool-btn" onclick="duplicateFreeformZone('${primary.id}')" title="Duplicate (Ctrl+D)">Dup</button>
-        <button type="button" class="ff-tool-btn" onclick="deleteFreeformZone('${primary.id}')" title="Delete">Del</button>
-      </div>
-    </div>`;
+    </details>`;
 
-    // Content & Element Role Card
-    html += `<div class="pro-sec-card">
-      <div class="sec-head" style="margin-bottom:6px;"><span class="sec-label">Content &amp; Role</span></div>
-      ${!isImage ? `<div class="field" style="gap:4px;">
-        <label for="proItemLabelIn">Title / Label</label>
-        <input id="proItemLabelIn" type="text" class="slot-mini" value="${escXml(_zoneDisplayName(primary))}" oninput="updateSelectedZoneProp('customLabel', this.value)" />
-      </div>` : ''}
-      ${!isImage && !isText && !primary.kind.includes('panel') ? `<div class="field" style="gap:4px;">
-        <label for="proItemSubIn">Subtitle / Caption</label>
-        <input id="proItemSubIn" type="text" class="slot-mini" value="${escXml(primary.customSub || (isKpi ? (state.kpiSlots[primary.slotIdx]?.sub || '') : (state.chartSlots[primary.slotIdx]?.sub || '')))}" oninput="updateSelectedZoneProp('customSub', this.value)" />
-      </div>` : ''}
-      ${isImage ? `<div class="field" style="gap:4px;">
-        <label for="proImgFitSel">Image Fit</label>
-        <select id="proImgFitSel" class="slot-mini" onchange="updateSelectedZoneProp('imgFit', this.value)">
-          <option value="contain" ${primary.imgFit !== 'cover' ? 'selected' : ''}>Contain (Keep full logo)</option>
-          <option value="cover" ${primary.imgFit === 'cover' ? 'selected' : ''}>Cover (Fill box)</option>
-        </select>
-      </div>` : `<div class="field" style="gap:4px;">
-        <label for="proItemKindSel">Element Type</label>
-        <select id="proItemKindSel" class="slot-mini" onchange="updateSelectedZoneProp('kind', this.value)">
-          <option value="kpi" ${primary.kind === 'kpi' ? 'selected' : ''}>KPI Card</option>
-          <option value="kpi-hero" ${primary.kind === 'kpi-hero' ? 'selected' : ''}>KPI Hero Card</option>
-          <option value="trend" ${primary.kind === 'trend' ? 'selected' : ''}>Chart · Line / Trend</option>
-          <option value="bars" ${primary.kind === 'bars' ? 'selected' : ''}>Chart · Bar / Column</option>
-          <option value="donut" ${primary.kind === 'donut' ? 'selected' : ''}>Chart · Donut / Share</option>
-          <option value="variance" ${primary.kind === 'variance' ? 'selected' : ''}>Chart · Variance / Waterfall</option>
-          <option value="gauge" ${primary.kind === 'gauge' ? 'selected' : ''}>Chart · Target Gauge</option>
-          <option value="insights" ${primary.kind === 'insights' ? 'selected' : ''}>Chart · Executive Insights</option>
-          <option value="table" ${primary.kind === 'table' ? 'selected' : ''}>Data Table</option>
-          <option value="filter" ${primary.kind === 'filter' ? 'selected' : ''}>Filter / Slicer Box</option>
-          <option value="text" ${primary.kind === 'text' ? 'selected' : ''}>Standalone Text</option>
-          <option value="panel" ${primary.kind === 'panel' ? 'selected' : ''}>Side / Accent Panel</option>
-        </select>
-      </div>`}
-    </div>`;
+    // Accordion B: Content & Element Type (Open)
+    html += `<details class="brand-accordion" open>
+      <summary class="brand-acc-summary">
+        <span class="brand-acc-title">Content &amp; Type</span>
+        <span class="brand-acc-right"><span class="brand-acc-meta">Dbl-click on canvas</span></span>
+      </summary>
+      <div class="brand-acc-body" style="gap:10px;">
+        ${!isImage ? `<div class="field">
+          <label for="proItemLabelIn">Title / Label</label>
+          <input id="proItemLabelIn" type="text" class="text-input" value="${escXml(_zoneDisplayName(primary))}" oninput="updateSelectedZoneProp('customLabel', this.value)" />
+        </div>` : ''}
+        ${!isImage && !isText && !primary.kind.includes('panel') ? `<div class="field">
+          <label for="proItemSubIn">Subtitle / Caption</label>
+          <input id="proItemSubIn" type="text" class="text-input" value="${escXml(primary.customSub || (isKpi ? (state.kpiSlots[primary.slotIdx]?.sub || '') : (state.chartSlots[primary.slotIdx]?.sub || '')))}" oninput="updateSelectedZoneProp('customSub', this.value)" />
+        </div>` : ''}
+        ${isImage ? `<div class="field">
+          <label for="proImgFitSel">Image Fit</label>
+          <select id="proImgFitSel" class="select-input" onchange="updateSelectedZoneProp('imgFit', this.value)">
+            <option value="contain" ${primary.imgFit !== 'cover' ? 'selected' : ''}>Contain (Keep full logo)</option>
+            <option value="cover" ${primary.imgFit === 'cover' ? 'selected' : ''}>Cover (Fill box)</option>
+          </select>
+        </div>` : `<div class="field">
+          <label for="proItemKindSel">Element Role</label>
+          <select id="proItemKindSel" class="select-input" onchange="updateSelectedZoneProp('kind', this.value)">
+            <option value="kpi" ${primary.kind === 'kpi' ? 'selected' : ''}>KPI Card</option>
+            <option value="kpi-hero" ${primary.kind === 'kpi-hero' ? 'selected' : ''}>KPI Hero Card</option>
+            <option value="trend" ${primary.kind === 'trend' ? 'selected' : ''}>Chart · Line / Trend</option>
+            <option value="bars" ${primary.kind === 'bars' ? 'selected' : ''}>Chart · Bar / Column</option>
+            <option value="donut" ${primary.kind === 'donut' ? 'selected' : ''}>Chart · Donut / Share</option>
+            <option value="variance" ${primary.kind === 'variance' ? 'selected' : ''}>Chart · Variance / Waterfall</option>
+            <option value="gauge" ${primary.kind === 'gauge' ? 'selected' : ''}>Chart · Target Gauge</option>
+            <option value="insights" ${primary.kind === 'insights' ? 'selected' : ''}>Chart · Executive Insights</option>
+            <option value="table" ${primary.kind === 'table' ? 'selected' : ''}>Data Table</option>
+            <option value="filter" ${primary.kind === 'filter' ? 'selected' : ''}>Filter / Slicer Box</option>
+            <option value="text" ${primary.kind === 'text' ? 'selected' : ''}>Standalone Text</option>
+            <option value="panel" ${primary.kind === 'panel' ? 'selected' : ''}>Side / Accent Panel</option>
+          </select>
+        </div>`}
+      </div>
+    </details>`;
 
-    // Per-Element Style Overrides Card (Dashboard Studio Item Tab parity!)
-    html += `<div class="pro-sec-card">
-      <div class="sec-head" style="margin-bottom:6px;">
-        <span class="sec-label">Element Styling</span>
-        <button type="button" class="btn-ghost u-btn-micro" onclick="resetSelectedZoneStyle()">Use Defaults</button>
+    // Accordion C: Appearance & Styling (Collapsible for zero clutter!)
+    html += `<details class="brand-accordion">
+      <summary class="brand-acc-summary">
+        <span class="brand-acc-title">Appearance &amp; Colors</span>
+        <span class="brand-acc-right"><span class="brand-acc-meta">${s.fill || s.stripSide !== 'none' || s.glass ? 'Custom' : 'Default'}</span></span>
+      </summary>
+      <div class="brand-acc-body" style="gap:10px;">
+        <div class="pro-style-row">
+          <label class="pro-color-pair">
+            <span>Box Fill</span>
+            <div class="pro-color-ctrl">
+              <input type="color" value="${s.fill || (state.mode === 'dark' ? '#181e2e' : '#ffffff')}" onchange="updateSelectedZoneStyle('fill', this.value)" aria-label="Box fill color" />
+              ${s.fill ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('fill', '')" title="Reset fill">×</button>` : ''}
+            </div>
+          </label>
+          ${!isImage ? `<label class="pro-color-pair">
+            <span>Text Color</span>
+            <div class="pro-color-ctrl">
+              <input type="color" value="${s.textColor || (state.mode === 'dark' ? '#eef2f9' : '#111827')}" onchange="updateSelectedZoneStyle('textColor', this.value)" aria-label="Element text color" />
+              ${s.textColor ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('textColor', '')" title="Reset text color">×</button>` : ''}
+            </div>
+          </label>` : ''}
+        </div>
+        ${!isImage ? `<div class="pro-font-row">
+          <select class="select-input" onchange="updateSelectedZoneStyle('font', this.value)" aria-label="Element font family">
+            ${PRO_CANVAS_FONTS.map(f => `<option value="${escXml(f.val)}" ${(s.font || '') === f.val ? 'selected' : ''}>${escXml(f.label)}</option>`).join('')}
+          </select>
+          <input type="number" class="text-input" min="8" max="60" placeholder="Auto" value="${s.fontSize || ''}" onchange="updateSelectedZoneStyle('fontSize', Number(this.value) || 0)" title="Font size (px)" aria-label="Element font size" style="width:62px;flex:0 0 62px;" />
+          <button type="button" class="ff-tool-btn ${s.bold !== false ? 'active' : ''}" onclick="updateSelectedZoneStyle('bold', ${s.bold === false ? 'true' : 'false'})" title="Toggle bold" style="width:34px;height:34px;padding:0;flex:0 0 34px;font-weight:700;">B</button>
+        </div>` : ''}
+        ${!isText ? `
+        <div class="pro-toggle-row">
+          <label class="pro-chk"><input type="checkbox" ${s.outlineOnly ? 'checked' : ''} onchange="updateSelectedZoneStyle('outlineOnly', this.checked)" /><span>Outline only</span></label>
+          <label class="pro-chk"><input type="checkbox" ${s.shadow !== false ? 'checked' : ''} onchange="updateSelectedZoneStyle('shadow', this.checked)" /><span>Shadow</span></label>
+          <label class="pro-chk"><input type="checkbox" ${s.glass ? 'checked' : ''} onchange="updateSelectedZoneStyle('glass', this.checked)" /><span>Glass</span></label>
+        </div>
+        <div class="pro-style-row">
+          <label class="pro-color-pair">
+            <span>Border</span>
+            <div class="pro-color-ctrl">
+              <input type="color" value="${s.outlineColor || state.color}" onchange="updateSelectedZoneStyle('outlineColor', this.value)" aria-label="Border color" />
+              <input type="number" class="text-input" min="1" max="12" value="${s.outlineWidth || 1}" onchange="updateSelectedZoneStyle('outlineWidth', Number(this.value) || 1)" aria-label="Border width px" style="width:52px;height:28px;" />
+            </div>
+          </label>
+          <label class="pro-color-pair">
+            <span>Color Strip</span>
+            <div class="pro-color-ctrl">
+              <select class="select-input" onchange="updateSelectedZoneStyle('stripSide', this.value)" aria-label="Color strip position" style="width:78px;height:28px;font-size:var(--fs-xs);">
+                ${['none', 'top', 'left', 'right', 'bottom'].map(sd => `<option value="${sd}" ${(s.stripSide || 'none') === sd ? 'selected' : ''}>${sd[0].toUpperCase() + sd.slice(1)}</option>`).join('')}
+              </select>
+              <input type="color" value="${s.stripColor || state.color}" onchange="updateSelectedZoneStyle('stripColor', this.value)" aria-label="Strip color" />
+            </div>
+          </label>
+        </div>
+        <div class="pro-slider-row">
+          <span>Corners</span>
+          <input type="range" class="bg-range-input" min="-1" max="32" value="${s.radius !== undefined ? s.radius : -1}" oninput="updateSelectedZoneStyle('radius', Number(this.value))" aria-label="Corner radius" />
+          <span class="bg-range-val">${s.radius >= 0 ? s.radius + 'px' : 'Auto'}</span>
+        </div>` : ''}
+        <div class="pro-slider-row">
+          <span>Opacity</span>
+          <input type="range" class="bg-range-input" min="10" max="100" step="5" value="${s.opacity !== undefined ? s.opacity : 100}" oninput="updateSelectedZoneStyle('opacity', Number(this.value))" aria-label="Fill opacity" />
+          <span class="bg-range-val">${s.opacity !== undefined ? s.opacity : 100}%</span>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="resetSelectedZoneStyle()">Reset to Page Defaults</button>
       </div>
-      <div class="pro-style-row">
-        <label class="pro-color-pair">
-          <span>Box Fill</span>
-          <div class="pro-color-ctrl">
-            <input type="color" value="${s.fill || (state.mode === 'dark' ? '#121822' : '#FFFFFF')}" onchange="updateSelectedZoneStyle('fill', this.value)" aria-label="Box fill color" />
-            ${s.fill ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('fill', '')" title="Reset fill">×</button>` : ''}
-          </div>
-        </label>
-        ${!isImage ? `<label class="pro-color-pair">
-          <span>Text Color</span>
-          <div class="pro-color-ctrl">
-            <input type="color" value="${s.textColor || (state.mode === 'dark' ? '#F8FAFC' : '#0F172A')}" onchange="updateSelectedZoneStyle('textColor', this.value)" aria-label="Element text color" />
-            ${s.textColor ? `<button type="button" class="btn-ghost u-btn-micro" onclick="updateSelectedZoneStyle('textColor', '')" title="Reset text color">×</button>` : ''}
-          </div>
-        </label>` : ''}
-      </div>
-      ${!isImage ? `<div class="pro-font-row">
-        <select class="slot-mini" onchange="updateSelectedZoneStyle('font', this.value)" aria-label="Element font family">
-          ${PRO_CANVAS_FONTS.map(f => `<option value="${escXml(f.val)}" ${(s.font || '') === f.val ? 'selected' : ''}>${escXml(f.label)}</option>`).join('')}
-        </select>
-        <input type="number" class="slot-mini" min="8" max="60" placeholder="Auto" value="${s.fontSize || ''}" onchange="updateSelectedZoneStyle('fontSize', Number(this.value) || 0)" title="Font size (px)" aria-label="Element font size" style="width:62px;flex:0 0 62px;" />
-        <button type="button" class="ff-tool-btn ${s.bold !== false ? 'active' : ''}" onclick="updateSelectedZoneStyle('bold', ${s.bold === false ? 'true' : 'false'})" title="Toggle bold" style="width:32px;padding:0;flex:0 0 32px;font-weight:700;">B</button>
-      </div>` : ''}
-      ${!isText ? `
-      <div class="pro-toggle-row">
-        <label class="pro-chk"><input type="checkbox" ${s.outlineOnly ? 'checked' : ''} onchange="updateSelectedZoneStyle('outlineOnly', this.checked)" /><span>Outline only</span></label>
-        <label class="pro-chk"><input type="checkbox" ${s.shadow !== false ? 'checked' : ''} onchange="updateSelectedZoneStyle('shadow', this.checked)" /><span>Shadow</span></label>
-        <label class="pro-chk"><input type="checkbox" ${s.glass ? 'checked' : ''} onchange="updateSelectedZoneStyle('glass', this.checked)" /><span>Glass</span></label>
-      </div>
-      <div class="pro-style-row">
-        <label class="pro-color-pair">
-          <span>Border</span>
-          <div class="pro-color-ctrl">
-            <input type="color" value="${s.outlineColor || state.color}" onchange="updateSelectedZoneStyle('outlineColor', this.value)" aria-label="Border color" />
-            <input type="number" class="slot-mini" min="1" max="12" value="${s.outlineWidth || 1}" onchange="updateSelectedZoneStyle('outlineWidth', Number(this.value) || 1)" aria-label="Border width px" style="width:48px;" />
-          </div>
-        </label>
-        <label class="pro-color-pair">
-          <span>Color Strip</span>
-          <div class="pro-color-ctrl">
-            <select class="slot-mini" onchange="updateSelectedZoneStyle('stripSide', this.value)" aria-label="Color strip position" style="width:74px;">
-              ${['none', 'top', 'left', 'right', 'bottom'].map(sd => `<option value="${sd}" ${(s.stripSide || 'none') === sd ? 'selected' : ''}>${sd[0].toUpperCase() + sd.slice(1)}</option>`).join('')}
-            </select>
-            <input type="color" value="${s.stripColor || state.color}" onchange="updateSelectedZoneStyle('stripColor', this.value)" aria-label="Strip color" />
-          </div>
-        </label>
-      </div>
-      <div class="pro-slider-row">
-        <span>Corners</span>
-        <input type="range" class="bg-range-input" min="-1" max="32" value="${s.radius !== undefined ? s.radius : -1}" oninput="updateSelectedZoneStyle('radius', Number(this.value))" aria-label="Corner radius" />
-        <span class="bg-range-val">${s.radius >= 0 ? s.radius + 'px' : 'Auto'}</span>
-      </div>` : ''}
-      <div class="pro-slider-row">
-        <span>Opacity</span>
-        <input type="range" class="bg-range-input" min="10" max="100" step="5" value="${s.opacity !== undefined ? s.opacity : 100}" oninput="updateSelectedZoneStyle('opacity', Number(this.value))" aria-label="Fill opacity" />
-        <span class="bg-range-val">${s.opacity !== undefined ? s.opacity : 100}%</span>
-      </div>
-    </div>`;
+    </details>`;
   }
 
-  // Layers List (top-most layer first)
+  // Accordion D: Insert New Element (Open when nothing is selected; collapsible when editing)
+  html += `<details class="brand-accordion" ${!primary ? 'open' : ''}>
+    <summary class="brand-acc-summary">
+      <span class="brand-acc-title">Add Element to Canvas</span>
+      <span class="brand-acc-right"><span class="brand-acc-meta">7 types</span></span>
+    </summary>
+    <div class="brand-acc-body">
+      <div class="pro-insert-tiles">
+        <button type="button" class="pro-insert-tile" onclick="addFreeformZone('kpi')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 9.5H8.5M5 6.8H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>KPI Card</span></button>
+        <button type="button" class="pro-insert-tile" onclick="addFreeformZone('chart')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 12.5V8M6.5 12.5V5M10 12.5V7M13.5 12.5V3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Chart Panel</span></button>
+        <button type="button" class="pro-insert-tile" onclick="addFreeformZone('filter')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5L9.5 8V12.5L6.5 13.5V8L2.5 3.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Filter Box</span></button>
+        <button type="button" class="pro-insert-tile" onclick="addFreeformZone('table')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M2 6H14M2 9.5H14M6.5 6V13.5" stroke="currentColor" stroke-width="1.3"/></svg><span>Data Table</span></button>
+        <button type="button" class="pro-insert-tile" onclick="addFreeformZone('text')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4H13M8 4V12.5M5.5 12.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Text Label</span></button>
+        <button type="button" class="pro-insert-tile" onclick="addFreeformZone('panel')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 2.5V13.5" stroke="currentColor" stroke-width="1.4"/></svg><span>Side Panel</span></button>
+        <button type="button" class="pro-insert-tile" onclick="triggerCanvasImageInsert()" style="grid-column:span 2;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><circle cx="5.8" cy="6.5" r="1.2" fill="currentColor"/><path d="M2.5 11.5L6.5 8L9.5 10.5L11.5 8.8L13.8 11.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Upload Image / Logo</span></button>
+      </div>
+    </div>
+  </details>`;
+
+  // Accordion E: Layers List
   if (hasZones) {
     const rev = [...state.customZones].reverse();
-    html += `<div class="pro-sec-card">
-      <div class="sec-head" style="margin-bottom:6px;">
-        <span class="sec-label">Layers (${rev.length})</span>
-        <button type="button" class="btn-ghost u-btn-micro" onclick="autoDistributeCanvasZones()">Auto-Distribute</button>
+    html += `<details class="brand-accordion" ${!primary ? 'open' : ''}>
+      <summary class="brand-acc-summary">
+        <span class="brand-acc-title">Layers</span>
+        <span class="brand-acc-right"><span class="brand-acc-meta">${rev.length} items</span></span>
+      </summary>
+      <div class="brand-acc-body" style="gap:8px;">
+        <div class="pro-layers-list">
+          ${rev.map(z => {
+            const act = selIds.includes(z.id);
+            return `<div class="pro-layer-row ${act ? 'active' : ''}" onclick="selectLayerZone(event, '${z.id}')">
+              <span class="pro-layer-tag">${_zoneShortTag(z)}</span>
+              <span class="pro-layer-name">${escXml(_zoneDisplayName(z))}</span>
+              <span class="pro-layer-dim">${z.w}×${z.h}</span>
+              <button type="button" class="pro-layer-btn" title="${z.locked ? 'Unlock' : 'Lock'}" aria-label="${z.locked ? 'Unlock layer' : 'Lock layer'}" onclick="event.stopPropagation();toggleZoneLock('${z.id}')">${z.locked ? '<svg aria-hidden="true" width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6"/></svg>' : '·'}</button>
+            </div>`;
+          }).join('')}
+        </div>
       </div>
-      <div class="pro-layers-list">
-        ${rev.map(z => {
-          const act = selIds.includes(z.id);
-          return `<div class="pro-layer-row ${act ? 'active' : ''}" onclick="selectLayerZone(event, '${z.id}')">
-            <span class="pro-layer-tag">${_zoneShortTag(z)}</span>
-            <span class="pro-layer-name">${escXml(_zoneDisplayName(z))}</span>
-            <span class="pro-layer-dim">${z.w}×${z.h}</span>
-            <button type="button" class="pro-layer-btn" title="${z.locked ? 'Unlock' : 'Lock'}" aria-label="${z.locked ? 'Unlock layer' : 'Lock layer'}" onclick="event.stopPropagation();toggleZoneLock('${z.id}')">${z.locked ? '<svg aria-hidden="true" width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6"/></svg>' : '·'}</button>
-          </div>`;
-        }).join('')}
-      </div>
-    </div>`;
+    </details>`;
   }
 
   host.innerHTML = html;

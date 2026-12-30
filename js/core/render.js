@@ -344,6 +344,14 @@ function render(opts = {}) {
   document.querySelectorAll('#kpiCountGroup .count-pill').forEach(b => b.classList.toggle('active', b.dataset.val === String(state.kpiCount)));
   document.querySelectorAll('#chartCountGroup .count-pill').forEach(b => b.classList.toggle('active', b.dataset.val === String(state.chartCount)));
   document.querySelectorAll('#chartLayoutGroup .pill-opt').forEach(b => b.classList.toggle('active', b.dataset.val === state.chartLayout));
+  const kSel = document.getElementById('kpiCountSel');
+  if (kSel) kSel.value = String(state.kpiCount);
+  const cSel = document.getElementById('chartCountSel');
+  if (cSel) cSel.value = String(state.chartCount);
+  const lSel = document.getElementById('chartLayoutSel');
+  if (lSel) lSel.value = String(state.chartLayout || 'balanced');
+  const pSel = document.getElementById('pageSizeSelect');
+  if (pSel) pSel.value = state.pageSize || '16:9';
 
   // Layout list
   document.getElementById('tplList').innerHTML = TEMPLATES.map((t, i) => `
@@ -423,7 +431,13 @@ function render(opts = {}) {
   const psMeta = document.getElementById('pageSizeMeta');
   if (psMeta) psMeta.textContent = getCanvasDimensions().label;
   const ffTog = document.getElementById('btnFreeformToggle');
-  if (ffTog) { ffTog.classList.toggle('active', Boolean(state.freeformMode)); ffTog.textContent = state.freeformMode ? 'Done' : 'Edit'; }
+  if (ffTog) { ffTog.classList.toggle('active', Boolean(state.freeformMode)); ffTog.textContent = state.freeformMode ? 'Done Editing' : 'Edit Elements'; }
+  const csbEdit = document.getElementById('csbEditCanvasBtn');
+  if (csbEdit) {
+    csbEdit.classList.toggle('active', Boolean(state.freeformMode));
+    const sp = csbEdit.querySelector('span');
+    if (sp) sp.textContent = state.freeformMode ? 'Done Editing' : 'Edit Canvas';
+  }
   const ffRst = document.getElementById('btnFreeformReset');
   if (ffRst) ffRst.disabled = !(Array.isArray(state.customZones) && state.customZones.length > 0);
   const ffMeta = document.getElementById('freeformMeta');

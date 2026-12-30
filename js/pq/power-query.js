@@ -678,7 +678,7 @@ function renderPowerQueryWorkbench(pal) {
             <span class="medallion-pill pill-silver">STAGE 1 · POWER QUERY (M)</span>
             <span class="sec-meta">${stats.stepsDone}/${stats.stepsTotal} steps done · ${stats.checksDone}/${stats.checksTotal} QA checks</span>
           </div>
-          <div class="sql-layer-title">POWER QUERY — TRANSFORM &amp; SHAPE</div>
+          <div class="sql-layer-title">Power Query — Transform &amp; Shape</div>
           <div class="sql-layer-desc">Clean, fold, and type data in Power Query first &mdash; then click <strong>Close &amp; Apply</strong> to enter Power BI Studio.</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
