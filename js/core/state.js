@@ -181,10 +181,18 @@ const state = {
   cardShadow: 'soft',      // 'flat' | 'soft' | 'elevated'
   gridGap: 'normal',       // 'compact' | 'normal' | 'airy'
   canvasFont: 'Segoe UI',  // 'Segoe UI' | 'DIN' | 'Inter' | 'Plus Jakarta Sans' | 'Georgia'
-  pageSize: '16:9',        // '16:9' | 'wide' | '16:9-hd' | 'tall'
+  pageSize: '16:9',        // '16:9' | 'wide' | '16:9-hd' | '4:3' | 'tall' | 'mobile' | 'custom'
+  customCanvasW: 1280,     // 640..2560 (used when pageSize === 'custom')
+  customCanvasH: 720,      // 360..2560 (used when pageSize === 'custom')
+  canvasSnapPx: 16,        // 0 | 4 | 8 | 16
+  canvasTextScale: 100,    // 70..160 (%)
+  canvasRtl: false,        // Arabic / RTL layout direction
   freeformMode: false,
-  customZones: null,       // null | Array<{ id, kind, x, y, w, h, slotIdx, isHero }>
+  customZones: null,       // null | Array<{ id, kind, x, y, w, h, slotIdx, isHero, locked, customLabel, customSub, imgDataUrl, style }>
   selectedZoneId: null,
+  selectedZoneIds: [],
+  canvasPages: null,       // null | Array<PageSnapshot>
+  activePageIdx: 0,
   customNavTabs: '',
   customSlicers: '',
   // Canvas Background Studio ('auto' | 'solid' | 'gradient')
@@ -397,7 +405,14 @@ function getCanvasDimensions() {
   switch (state.pageSize) {
     case 'wide':    return { vbW: 1280, vbH: 720,  outW: 1600, outH: 900,  pngW: 3200, pngH: 1800, label: '1600×900' };
     case '16:9-hd': return { vbW: 1280, vbH: 720,  outW: 1920, outH: 1080, pngW: 3840, pngH: 2160, label: '1920×1080' };
+    case '4:3':     return { vbW: 960,  vbH: 720,  outW: 960,  outH: 720,  pngW: 1920, pngH: 1440, label: '960×720' };
     case 'tall':    return { vbW: 1280, vbH: 1080, outW: 1280, outH: 1080, pngW: 2560, pngH: 2160, label: '1280×1080' };
+    case 'mobile':  return { vbW: 720,  vbH: 1280, outW: 720,  outH: 1280, pngW: 1440, pngH: 2560, label: '720×1280' };
+    case 'custom': {
+      const cw = clamp(Math.round(Number(state.customCanvasW) || 1280), 640, 2560);
+      const ch = clamp(Math.round(Number(state.customCanvasH) || 720), 360, 2560);
+      return { vbW: cw, vbH: ch, outW: cw, outH: ch, pngW: Math.min(4096, cw * 2), pngH: Math.min(4096, ch * 2), label: `${cw}×${ch}` };
+    }
     default:        return { vbW: 1280, vbH: 720,  outW: 1280, outH: 720,  pngW: 2560, pngH: 1440, label: '1280×720' };
   }
 }
@@ -410,9 +425,10 @@ function getEffectiveCanvasCounts(tplIndex) {
     ? state.customZones.filter(z => z.kind === 'kpi' || z.kind === 'kpi-hero').length
     : (state.kpiCount === 'auto' ? meta.defaultKpis : clamp(Number(state.kpiCount) || 0, 0, 6));
   const effCharts = hasFreeform
-    ? state.customZones.filter(z => z.kind !== 'kpi' && z.kind !== 'kpi-hero' && z.kind !== 'slicers').length
+    ? state.customZones.filter(z => !['kpi', 'kpi-hero', 'slicers', 'filter', 'text', 'panel', 'image'].includes(z.kind)).length
     : (state.chartCount === 'auto' ? meta.defaultCharts : clamp(Number(state.chartCount) || 1, 1, 6));
-  const isCustom = hasFreeform || state.kpiCount !== 'auto' || state.chartCount !== 'auto' || state.chartLayout !== 'balanced' || state.gridGap !== 'normal' || state.pageSize === 'tall';
+  const isCustomSize = ['4:3', 'tall', 'mobile', 'custom'].includes(state.pageSize);
+  const isCustom = hasFreeform || state.kpiCount !== 'auto' || state.chartCount !== 'auto' || state.chartLayout !== 'balanced' || state.gridGap !== 'normal' || isCustomSize;
   return { meta, effKpis, effCharts, isCustom, hasFreeform };
 }
 
@@ -522,8 +538,10 @@ function composeCustomCanvas(tpl, res, opts) {
   const shellLabels = filterShellLabelsForStage(res.labels, meta.stage);
   const st = meta.style;
   const dim = getCanvasDimensions();
-  const stageH = state.pageSize === 'tall' ? (dim.vbH - meta.stage.y - 24) : meta.stage.h;
-  const stage = Object.assign({}, meta.stage, { h: stageH });
+  const stageX = dim.vbW !== 1280 ? (dim.vbW < 900 ? 20 : Math.min(meta.stage.x, Math.round(dim.vbW * 0.22))) : meta.stage.x;
+  const stageW = dim.vbW !== 1280 ? Math.max(240, dim.vbW - stageX - (dim.vbW < 900 ? 20 : 32)) : meta.stage.w;
+  const stageH = dim.vbH !== 720 ? Math.max(240, dim.vbH - meta.stage.y - 24) : meta.stage.h;
+  const stage = { x: stageX, y: meta.stage.y, w: stageW, h: stageH };
   const gapOverride = state.gridGap === 'compact' ? 10 : (state.gridGap === 'airy' ? 22 : meta.gap);
   const effGap = gapOverride;
   const isFreeform = Array.isArray(customZones) && customZones.length > 0;
@@ -570,6 +588,22 @@ function composeCustomCanvas(tpl, res, opts) {
   let kpiBody = '';
   let kpiLabels = '';
   let chartStage = { x: stage.x, y: stage.y, w: stage.w, h: stage.h };
+
+  // Pro Freeform Engine: renders all user-edited & inserted elements in exact z-order with full per-element styling
+  if (isFreeform && typeof renderAllProFreeformZonesSVG === 'function') {
+    const cSlotsPro = (state.chartSlots && state.chartSlots.length) ? state.chartSlots : DEFAULT_CHART_SLOTS();
+    const proOut = renderAllProFreeformZonesSVG(customZones, {
+      pal, isDark, uid, st, ink, sub, surf, border, divLine, strongRule, heroDiv, rc, rp, shAttr, hasShadow, kpis, cSlots: cSlotsPro, showLabels, radius
+    });
+    const finalDefs = proOut.extraDefs ? res.defs.replace('</defs>', `${proOut.extraDefs}\n  </defs>`) : res.defs;
+    const finalLabelsInner = `${shellLabels}\n${proOut.labels}`;
+    return {
+      defs: finalDefs,
+      body: `${shellBody}\n  <g id="03_Pro_Freeform_Layer">\n${proOut.body}\n  </g>`,
+      labels: wrapLabelsGroup(showLabels, finalLabelsInner),
+      zones: [...zones, ...proOut.zones]
+    };
+  }
 
   // 1. KPI LAYER (parametric 0..6 cards OR freeform customZones)
   const ffKpis = isFreeform ? customZones.filter(z => z.kind === 'kpi' || z.kind === 'kpi-hero') : [];
@@ -1758,11 +1792,18 @@ function buildCanvasSVG(tplIndex, mode, opts = {}) {
     });
   }
 
-  // Extend background, clips & full-height rails for Tall (1280×1080) scrolling reports
-  if (dim.vbH > 720) {
-    const ext = (s) => String(s || '')
-      .replace(/height="720"/g, `height="${dim.vbH}"`)
-      .replace(/y2="720"/g, `y2="${dim.vbH}"`);
+  // Extend background, clips & full-width/height rails for non-1280×720 page sizes (4:3, Tall, Mobile, Custom)
+  if (dim.vbW !== 1280 || dim.vbH !== 720) {
+    const ext = (s) => {
+      let out = String(s || '');
+      if (dim.vbW !== 1280) {
+        out = out.replace(/width="1280"/g, `width="${dim.vbW}"`).replace(/x2="1280"/g, `x2="${dim.vbW}"`);
+      }
+      if (dim.vbH !== 720) {
+        out = out.replace(/height="720"/g, `height="${dim.vbH}"`).replace(/y2="720"/g, `y2="${dim.vbH}"`);
+      }
+      return out;
+    };
     res = Object.assign({}, res, { defs: ext(res.defs), body: ext(res.body) });
   }
 
@@ -1784,6 +1825,10 @@ function buildCanvasSVG(tplIndex, mode, opts = {}) {
   let labelsStr = res.labels;
   let sampStr = sampleLayer;
   let zoneStr = zoneLayer;
+  if (state.canvasTextScale && Number(state.canvasTextScale) !== 100) {
+    const sc = clamp(Number(state.canvasTextScale) || 100, 70, 160) / 100;
+    labelsStr = labelsStr.replace(/font-size="([0-9.]+)"/g, (_, n) => `font-size="${(parseFloat(n) * sc).toFixed(1)}"`);
+  }
   if (opts.forDomPreview) {
     const scopeId = (s) => s.replace(/\bid="([^"]+)"/g, (_, id) => id.startsWith(uid) ? `id="${id}"` : `id="${uid}${id}"`);
     bodyStr = scopeId(bodyStr);
@@ -1792,7 +1837,8 @@ function buildCanvasSVG(tplIndex, mode, opts = {}) {
     zoneStr = scopeId(zoneStr);
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${dim.outW}" height="${dim.outH}" viewBox="0 0 ${dim.vbW} ${dim.vbH}" fill="none">
+  const rtlAttr = state.canvasRtl ? ' direction="rtl"' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${dim.outW}" height="${dim.outH}" viewBox="0 0 ${dim.vbW} ${dim.vbH}" fill="none"${rtlAttr}>
 ${svgHeaderComment(tpl.name, mode, pal)}
 ${res.defs}
 ${bodyStr}

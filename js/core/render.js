@@ -322,11 +322,13 @@ function render(opts = {}) {
   if (dmL) dmL.classList.toggle('active', state.mode === 'light');
   if (dmD) dmD.classList.toggle('active', state.mode === 'dark');
 
-  // Sidebar tabs
-  ['layouts', 'brand', 'slots'].forEach(t => {
+  // Sidebar tabs (Layouts, Item/Selected, Brand, KPIs & Copy)
+  ['layouts', 'item', 'brand', 'slots'].forEach(t => {
     const cap = t.charAt(0).toUpperCase() + t.slice(1);
-    document.getElementById(`tabBtn${cap}`).classList.toggle('active', state.sidebarTab === t);
-    document.getElementById(`pane${cap}`).classList.toggle('active', state.sidebarTab === t);
+    const btn = document.getElementById(`tabBtn${cap}`);
+    const pane = document.getElementById(`pane${cap}`);
+    if (btn) btn.classList.toggle('active', state.sidebarTab === t);
+    if (pane) pane.classList.toggle('active', state.sidebarTab === t);
   });
 
   // Canvas KPI & Chart Count Builder controls
@@ -557,13 +559,20 @@ function render(opts = {}) {
 
     const wrap = document.getElementById('canvasArtboardWrap');
     const shell = document.getElementById('previewShell');
+    const cDim = getCanvasDimensions();
     if (wrap) {
       wrap.classList.toggle('zoom-75', state.zoom === '75');
       wrap.classList.toggle('zoom-100', state.zoom === '100');
+      if (state.zoom === 'fit') {
+        wrap.style.maxWidth = cDim.vbH > cDim.vbW ? `${Math.round(520 * (cDim.vbW / cDim.vbH) + 180)}px` : '';
+      } else {
+        wrap.style.maxWidth = '';
+      }
     }
     shell.classList.toggle('zoom-75', state.zoom === '75');
     shell.classList.toggle('zoom-100', state.zoom === '100');
     shell.classList.toggle('page-tall', state.pageSize === 'tall');
+    shell.style.aspectRatio = `${cDim.vbW} / ${cDim.vbH}`;
     shell.classList.toggle('freeform-active', Boolean(state.freeformMode && !state.compareMode));
     const hudEg = document.getElementById('hudEditGrid');
     if (hudEg) hudEg.classList.toggle('active', Boolean(state.freeformMode));
@@ -607,6 +616,9 @@ function render(opts = {}) {
       bL.style.display = 'none';
       bR.style.display = 'none';
       if (hotEl) renderCanvasHotspots(tpl, window.__lastCanvasZones || []);
+    }
+    if (typeof renderProCanvasUI === 'function') {
+      renderProCanvasUI();
     }
   } else if (state.view === 'cards') {
     renderCardsLab(pal);

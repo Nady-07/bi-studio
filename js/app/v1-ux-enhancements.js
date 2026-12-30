@@ -116,6 +116,9 @@ function getV1CommandItems() {
     { group: 'Actions & Exports', title: 'Toggle Focus Mode', sub: 'Hide sidebars and sub-tabs', kbd: 'F', run: () => toggleFocusMode() },
     { group: 'Actions & Exports', title: 'Collapse / Expand Sidebar Rail', sub: 'Switch between full and 64px slim icon rail', kbd: '[', run: () => toggleRailCollapse() },
     { group: 'Actions & Exports', title: 'Export Power BI Theme (.json)', sub: 'Download synced Power BI color & font theme', kbd: '.json', run: () => downloadPBITheme() },
+    { group: 'Actions & Exports', title: 'Export Editable Canvas Design (.json)', sub: 'Save multi-page layout, sizes & styles to reload later', kbd: '.json', run: () => { enterDesignView(); exportCanvasDesignJson(); } },
+    { group: 'Actions & Exports', title: 'Download Power BI Setup Guide (.txt)', sub: 'Exact page dimensions & X/Y/W/H visual coordinates', kbd: '.txt', run: () => { enterDesignView(); downloadCanvasGuideTxt(); } },
+    { group: 'Actions & Exports', title: 'Edit Canvas Elements & Sizes', sub: 'Unlock 8-point resize handles, guides & Item styling', kbd: 'E', run: () => { enterDesignView(); if (!state.freeformMode) toggleFreeformMode(); } },
     { group: 'Actions & Exports', title: 'Export Full Medallion SQL (.sql)', sub: 'Download Bronze + Silver + Gold pipeline', kbd: '.sql', run: () => downloadFullMedallionSql() },
     { group: 'Actions & Exports', title: 'Export Full Power Query M (.pq)', sub: 'Download complete M script', kbd: '.pq', run: () => downloadPqFullScript() },
     { group: 'Actions & Exports', title: 'Keyboard Shortcuts', sub: 'View all global & canvas shortcuts', kbd: '?', run: () => toggleShortcutsModal() }

@@ -201,7 +201,7 @@
 
   .sidebar-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
     flex-shrink: 0;
   }
   .stab {
@@ -352,7 +352,7 @@
   }
   .stab {
     white-space: nowrap;
-    padding: 0 10px;
+    padding: 0 6px;
   }
   #paneBrand { gap: 10px; }
   #presets {

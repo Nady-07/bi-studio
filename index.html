@@ -261,12 +261,24 @@
                   </button>
                 </div>
 
+                <div class="csb-page-wrap" role="group" aria-label="Dashboard pages">
+                  <select id="canvasPageSelect" class="csb-page-select" aria-label="Active dashboard page" onchange="switchCanvasPage(this.value)">
+                    <option value="0">Page 1</option>
+                  </select>
+                  <button type="button" class="csb-mini-icon-btn" onclick="addCanvasPage()" aria-label="Duplicate into new dashboard page" title="New page (duplicates current page)">+</button>
+                  <button type="button" class="csb-mini-icon-btn" id="btnCanvasDelPage" onclick="deleteCanvasPage()" aria-label="Delete current dashboard page" title="Delete page" disabled>×</button>
+                </div>
+
+                <div class="csb-undo-wrap" role="group" aria-label="Undo and redo">
+                  <button type="button" class="csb-mini-icon-btn" id="btnCanvasUndo" onclick="undoCanvasEdit()" aria-label="Undo canvas edit" title="Undo (Ctrl+Z)" disabled>↶</button>
+                  <button type="button" class="csb-mini-icon-btn" id="btnCanvasRedo" onclick="redoCanvasEdit()" aria-label="Redo canvas edit" title="Redo (Ctrl+Y)" disabled>↷</button>
+                </div>
               </div>
 
               <div class="csb-group">
-                <button type="button" class="csb-chip" id="csbGridChip" onclick="openInspectorTab('layouts')" title="Edit Canvas KPI &amp; Chart counts">
-                  <svg aria-hidden="true" width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="2" width="5" height="5" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="12" height="5" stroke="currentColor" stroke-width="1.4"/></svg>
-                  <span id="csbGridMeta">4 KPIs · 5 Charts</span>
+                <button type="button" class="csb-chip" id="csbGridChip" onclick="openInspectorTab('layouts')" title="Edit Canvas size, KPI &amp; Chart counts">
+                  <span id="csbDimReadout">1280×720</span>
+                  <span id="csbGridMeta" style="display:none;">4 KPIs · 5 Charts</span>
                 </button>
                 <button type="button" class="csb-chip" id="csbBrandChip" onclick="openInspectorTab('brand')" title="Customize Company Logo, Themes &amp; Brand Colors">
                   <span class="csb-swatch-pair" id="csbSwatchPair">
@@ -277,7 +289,7 @@
                 </button>
                 <button type="button" class="csb-chip" id="csbBgChip" onclick="jumpToCanvasBackground()" title="Customize Canvas Background (Auto, Solid, or Gradient)">
                   <span class="csb-bg-dot" id="csbBgDot" style="background:#F3F6FA;"></span>
-                  <span id="csbBgLabel">BG: Auto</span>
+                  <span id="csbBgLabel">Auto</span>
                 </button>
                 <button type="button" class="csb-chip" onclick="downloadPBITheme()" title="Export synced Power BI Theme (.json)">
                   <span>.json</span>
@@ -287,6 +299,8 @@
                   <span id="overlayPillText">Preview overlay active — exports stay clean</span>
                 </div>
               </div>
+              <input type="file" id="canvasImageFileInput" accept="image/*" style="display:none" aria-label="Insert image onto canvas" onchange="handleCanvasImageInsertFile(this.files && this.files[0])" />
+              <input type="file" id="designJsonImportInput" accept=".json,application/json" style="display:none" aria-label="Import canvas design JSON" onchange="handleImportDesignJson(this.files && this.files[0])" />
             </div>
 
             <div class="canvas-viewport">
@@ -1062,8 +1076,9 @@
         <aside class="inspector-drawer open" id="designInspector" aria-label="Design system inspector">
           <div class="sidebar-tabs" role="tablist" aria-label="Design inspector panels">
             <button type="button" class="stab active" id="tabBtnLayouts" onclick="setSidebarTab('layouts')" role="tab" aria-selected="true" aria-controls="paneLayouts">Layouts</button>
+            <button type="button" class="stab" id="tabBtnItem" onclick="setSidebarTab('item')" role="tab" aria-selected="false" aria-controls="paneItem">Item</button>
             <button type="button" class="stab" id="tabBtnBrand" onclick="setSidebarTab('brand')" role="tab" aria-selected="false" aria-controls="paneBrand">Brand</button>
-            <button type="button" class="stab" id="tabBtnSlots" onclick="setSidebarTab('slots')" role="tab" aria-selected="false" aria-controls="paneSlots">KPIs &amp; Copy</button>
+            <button type="button" class="stab" id="tabBtnSlots" onclick="setSidebarTab('slots')" role="tab" aria-selected="false" aria-controls="paneSlots">Copy</button>
           </div>
 
           <div class="sidebar-scroll">
@@ -1119,26 +1134,65 @@
                   </div>
                   <div class="grid-ctrl-row">
                     <div class="grid-ctrl-head">
-                      <span class="grid-ctrl-label">Page Size</span>
+                      <span class="grid-ctrl-label">Canvas Size (px)</span>
                       <span class="grid-ctrl-val" id="pageSizeMeta">1280×720</span>
                     </div>
-                    <div class="pill-group cols-4" id="pageSizeGroup" role="group" aria-label="Canvas page size">
+                    <div class="pill-group cols-3" id="pageSizeGroup" role="group" aria-label="Canvas page size">
                       <button type="button" class="pill-opt active" data-val="16:9" onclick="setPageSize('16:9')">16:9</button>
                       <button type="button" class="pill-opt" data-val="wide" onclick="setPageSize('wide')">Wide</button>
                       <button type="button" class="pill-opt" data-val="16:9-hd" onclick="setPageSize('16:9-hd')">FHD</button>
+                      <button type="button" class="pill-opt" data-val="4:3" onclick="setPageSize('4:3')">4:3</button>
                       <button type="button" class="pill-opt" data-val="tall" onclick="setPageSize('tall')">Tall</button>
+                      <button type="button" class="pill-opt" data-val="mobile" onclick="setPageSize('mobile')">Mobile</button>
+                    </div>
+                    <div class="pro-dim-inputs">
+                      <label class="pro-num-field"><span>W</span><input id="customCanvasWIn" type="number" min="640" max="2560" step="16" value="1280" aria-label="Custom canvas width px" onchange="setCustomCanvasDims(this.value, document.getElementById('customCanvasHIn').value)" /></label>
+                      <label class="pro-num-field"><span>H</span><input id="customCanvasHIn" type="number" min="360" max="2560" step="16" value="720" aria-label="Custom canvas height px" onchange="setCustomCanvasDims(document.getElementById('customCanvasWIn').value, this.value)" /></label>
                     </div>
                   </div>
                   <div class="grid-ctrl-row">
                     <div class="grid-ctrl-head">
-                      <span class="grid-ctrl-label">Freeform Canvas</span>
+                      <span class="grid-ctrl-label">Freeform Canvas Editor</span>
                       <span class="grid-ctrl-val" id="freeformMeta">Snap 16px</span>
                     </div>
                     <div class="freeform-toolbar" id="freeformBar">
                       <button type="button" class="ff-tool-btn" id="btnFreeformToggle" onclick="toggleFreeformMode()" title="Drag &amp; resize panels directly on Canvas (Key: E)">Edit</button>
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('kpi')" title="Add a new KPI card">+ KPI</button>
-                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('chart')" title="Add a new Chart panel">+ Chart</button>
+                      <button type="button" class="ff-tool-btn" id="btnMultiSelectToggle" onclick="toggleMultiSelectMode()" title="Click multiple boxes to align or resize together">Multi</button>
+                      <button type="button" class="ff-tool-btn" onclick="autoDistributeCanvasZones()" title="Auto-arrange all boxes cleanly">Distribute</button>
                       <button type="button" class="ff-tool-btn" id="btnFreeformReset" onclick="resetFreeformZones()" title="Reset back to template layout" disabled>Reset</button>
+                    </div>
+                    <div class="pro-insert-grid">
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('kpi')">+ KPI</button>
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('chart')">+ Chart</button>
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('filter')">+ Filter</button>
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('table')">+ Table</button>
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('text')">+ Text</button>
+                      <button type="button" class="ff-tool-btn" onclick="addFreeformZone('panel')">+ Panel</button>
+                      <button type="button" class="ff-tool-btn" onclick="flipCanvasSidePanel()" title="Mirror layout horizontally">Flip Side</button>
+                      <button type="button" class="ff-tool-btn" onclick="triggerCanvasImageInsert()" title="Insert logo or image box">+ Image</button>
+                    </div>
+                    <div class="grid-ctrl-head" style="margin-top:4px;">
+                      <span class="grid-ctrl-label">Grid Snap</span>
+                      <span class="grid-ctrl-val">Hold Alt = Free</span>
+                    </div>
+                    <div class="pill-group cols-4" id="canvasSnapGroup" role="group" aria-label="Canvas grid snap">
+                      <button type="button" class="pill-opt" data-val="0" onclick="setCanvasSnap(0)">Free</button>
+                      <button type="button" class="pill-opt" data-val="4" onclick="setCanvasSnap(4)">4px</button>
+                      <button type="button" class="pill-opt" data-val="8" onclick="setCanvasSnap(8)">8px</button>
+                      <button type="button" class="pill-opt active" data-val="16" onclick="setCanvasSnap(16)">16px</button>
+                    </div>
+                    <div class="pro-slider-row" style="margin-top:4px;">
+                      <span>Text Scale</span>
+                      <input id="canvasTextScaleIn" type="range" class="bg-range-input" min="70" max="160" step="5" value="100" aria-label="Global canvas text scale" oninput="setCanvasTextScale(this.value)" />
+                      <span class="bg-range-val" id="canvasTextScaleVal">100%</span>
+                    </div>
+                    <div class="pro-toggle-row" style="justify-content:space-between;">
+                      <label class="pro-chk"><input id="toggleCanvasRtl" type="checkbox" onchange="toggleCanvasRtl(this.checked)" /><span>RTL / Arabic Direction</span></label>
+                    </div>
+                    <div class="pro-btn-row cols-3" style="margin-top:2px;">
+                      <button type="button" class="ff-tool-btn" onclick="exportCanvasDesignJson()" title="Save editable multi-page design JSON">Save .json</button>
+                      <button type="button" class="ff-tool-btn" onclick="triggerImportDesignJson()" title="Import saved design JSON">Load .json</button>
+                      <button type="button" class="ff-tool-btn" onclick="downloadCanvasGuideTxt()" title="Download Power BI Desktop setup guide with exact coordinates">Guide .txt</button>
                     </div>
                   </div>
                 </div>
@@ -1153,7 +1207,12 @@
               </div>
             </div>
 
-            <!-- TAB 2: UNIFIED BRAND DESIGN SYSTEM -->
+            <!-- TAB 2: SELECTED ITEM, ARRANGE & LAYERS -->
+            <div class="tab-pane" id="paneItem">
+              <div id="paneItemContent" class="pro-item-stack"></div>
+            </div>
+
+            <!-- TAB 3: UNIFIED BRAND DESIGN SYSTEM -->
             <div class="tab-pane" id="paneBrand">
 
               <!-- GROUP 1 (OPEN BY DEFAULT): BRAND & THEME -->
@@ -1923,6 +1982,10 @@
             <div class="shortcut-row"><span>Canvas Titles Toggle</span><span class="kbd">B</span></div>
             <div class="shortcut-row"><span>Split Light/Dark Compare</span><span class="kbd">C</span></div>
             <div class="shortcut-row"><span>Freeform Drag / Resize Grid</span><span class="kbd">E</span></div>
+            <div class="shortcut-row"><span>Nudge Selected Panel (4px / 16px)</span><span class="kbd">Arrows</span></div>
+            <div class="shortcut-row"><span>Undo / Redo Canvas Edit</span><span class="kbd">Ctrl+Z/Y</span></div>
+            <div class="shortcut-row"><span>Copy / Paste / Duplicate Panel</span><span class="kbd">Ctrl+C/V/D</span></div>
+            <div class="shortcut-row"><span>Inline Edit Box Title</span><span class="kbd">Dbl-Click</span></div>
           </div>
         </div>
       </div>
@@ -1953,6 +2016,7 @@
 <script src="js/core/state.js"></script>
 <script src="js/core/render.js"></script>
 <script src="js/design/interactions-export.js"></script>
+<script src="js/design/canvas-pro-editor.js"></script>
 <script src="js/dax/dax-workbench.js"></script>
 <script src="js/shared/erd-engine.js"></script>
 <script src="js/dax/format-codes.js"></script>
